@@ -1,19 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sega Crew Game Directory</title>
   <link rel="icon" type="image/png" href="/images/favicon.png">
-</head>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
+
   :root{
     --sega-blue:#17569b;
-    --sega-blue-dark:#083a8c;
-    --bg:#f5f8fc;
-    --card:#ffffff;
-    --text:#1c2430;
-    --muted:#5f6b7a;
-    --border:#dbe4f0;
-    --shadow:0 10px 30px rgba(0,0,0,0.10);
-    --radius:18px;
+    --sega-blue-dark:#0f3f78;
+    --sega-blue-light:#7fb6ff;
+    --sega-blue-edge:#2f5fa8;
+    --line:#1e3a6e;
+    --bg:#0a1228;
+    --bg-deep:#050a18;
+    --card:#111d3d;
+    --row-hover:#15244a;
+    --text:#dbe6ff;
+    --text-soft:#c9d6f2;
+    --muted:#9fb3d9;
+    --accent:#ffd23f;
+    --pixel:'Press Start 2P', monospace;
+    --body:Inter, Arial, Helvetica, sans-serif;
     --max:1200px;
   }
 
@@ -21,28 +34,30 @@
 
   body{
     margin:0;
-    font-family:Arial, Helvetica, sans-serif;
+    font-family:var(--body);
     background:var(--bg);
     color:var(--text);
   }
 
   .sc-header{
-    background:linear-gradient(135deg,var(--sega-blue),var(--sega-blue-dark));
+    background:var(--sega-blue);
     color:#fff;
     position:sticky;
     top:0;
     z-index:1000;
-    box-shadow:0 4px 18px rgba(0,0,0,0.15);
+    border-bottom:4px solid var(--bg);
+    box-shadow:0 4px 0 #2f7ad6;
   }
 
   .sc-header-inner{
     max-width:var(--max);
     margin:0 auto;
-    padding:16px 24px;
+    padding:14px 24px;
     display:flex;
     align-items:center;
     justify-content:space-between;
-    gap:24px;
+    flex-wrap:wrap;
+    gap:16px;
   }
 
   .sc-brand{
@@ -58,9 +73,6 @@
     height:52px;
     width:auto;
     display:block;
-    border-radius:10px;
-    background:rgba(255,255,255,0);
-    padding:4px;
   }
 
   .sc-title-wrap{
@@ -69,139 +81,245 @@
 
   .sc-site-title{
     margin:0;
-    font-size:1.5rem;
-    line-height:1.1;
-    font-weight:800;
-    letter-spacing:0.4px;
+    font-family:var(--pixel);
+    font-size:18px;
+    line-height:1.3;
+    font-weight:400;
+    text-transform:uppercase;
+    text-shadow:3px 3px 0 var(--bg);
   }
 
   .sc-site-tag{
-    margin:4px 0 0;
-    font-size:0.92rem;
-    color:rgba(255,255,255,0.85);
+    margin:6px 0 0;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:#cfe2ff;
   }
 
   .sc-nav{
     display:flex;
     flex-wrap:wrap;
-    gap:10px;
+    gap:6px;
     justify-content:flex-end;
   }
 
   .sc-nav a{
-    color:#fff;
+    color:#e6eeff;
     text-decoration:none;
-    padding:10px 14px;
-    border-radius:999px;
-    font-weight:700;
-    font-size:0.95rem;
-    transition:background 0.2s ease, transform 0.2s ease;
+    padding:12px 14px;
+    font-weight:600;
+    font-size:14px;
+    transition:background 0.15s steps(2), color 0.15s steps(2);
   }
 
-  .sc-nav a:hover{
-    background:rgba(255,255,255,0.14);
-    transform:translateY(-1px);
+  .sc-nav a:hover,
+  .sc-nav a:focus-visible,
+  .sc-nav a[aria-current="page"]{
+    background:var(--sega-blue-dark);
+    color:#fff;
   }
 
   .sc-page{
     max-width:var(--max);
-    margin:32px auto 0;
-    padding:0 24px 50px;
-    text-align:center;
-  }
-
-  .sc-card{
-    background:var(--card);
-    border:1px solid var(--border);
-    border-radius:var(--radius);
-    box-shadow:var(--shadow);
-    padding:34px;
+    margin:0 auto;
+    padding:48px 24px 64px;
   }
 
   .sc-page-header{
-    margin-bottom:24px;
+    margin:0 0 28px;
   }
 
   .sc-page-header h2{
-    margin:0 0 8px;
-    font-size:2rem;
-    color:var(--sega-blue-dark);
-  }
-
-  .sc-page-header p{
     margin:0;
-    font-size:1rem;
-    color:var(--muted);
-    line-height:1.6;
+    font-family:var(--pixel);
+    font-size:26px;
+    line-height:1.4;
+    font-weight:400;
+    color:#fff;
+    text-shadow:4px 4px 0 var(--sega-blue);
   }
 
   .sc-page-controls{
     display:flex;
+    flex-wrap:wrap;
+    align-items:flex-end;
+    gap:16px;
+    padding:20px;
+    background:var(--card);
+    border:2px solid var(--sega-blue-edge);
+    margin:0 0 28px;
+    position:relative;
+    z-index:20;
+  }
+
+  .sc-field{
+    display:flex;
     flex-direction:column;
-    gap:10px;
-    margin:28px auto 34px auto;
-    align-items:center;
+    gap:8px;
+    min-width:0;
+  }
+
+  .sc-field-search{
+    flex:2 1 240px;
+    position:relative;
+  }
+
+  .sc-field-dropdown{
+    flex:3 1 380px;
+  }
+
+  #gameDropdown .sc-dropdown-menu{
+    width:max-content;
+    min-width:100%;
+    max-width:min(680px, calc(100vw - 48px));
+  }
+
+  #gameDropdown .sc-dropdown-item{
+    white-space:normal;
+    overflow:visible;
+    text-overflow:clip;
+    line-height:1.35;
   }
 
   .sc-label{
+    font-family:var(--pixel);
+    font-size:10px;
+    line-height:1.4;
+    color:var(--accent);
+  }
+
+  .sc-search-input{
+    width:100%;
+    height:48px;
+    padding:0 16px;
+    background:var(--bg);
+    border:2px solid var(--sega-blue-light);
+    border-radius:0;
+    color:#fff;
+    font-family:var(--body);
+    font-size:16px;
+    outline:none;
+    -webkit-appearance:none;
+    appearance:none;
+  }
+
+  .sc-search-input::placeholder{
+    color:#7f93bd;
+  }
+
+  .sc-search-input:focus{
+    box-shadow:0 0 0 3px rgba(127,182,255,0.35);
+  }
+
+  .sc-search-results{
+    position:absolute;
+    top:calc(100% + 8px);
+    left:0;
+    right:0;
+    max-height:340px;
+    overflow-y:auto;
+    background:var(--bg);
+    border:2px solid var(--sega-blue-light);
+    box-shadow:6px 6px 0 var(--bg-deep);
+    z-index:30;
+    display:none;
+  }
+
+  .sc-search-results.open{
+    display:block;
+  }
+
+  .sc-search-option{
+    display:block;
+    width:100%;
+    padding:12px 14px;
+    background:transparent;
+    border:0;
+    border-bottom:1px solid var(--line);
+    color:var(--text);
+    font-family:var(--body);
+    font-size:15px;
+    text-align:left;
+    cursor:pointer;
+  }
+
+  .sc-search-option:last-child{
+    border-bottom:0;
+  }
+
+  .sc-search-option mark{
+    background:none;
+    color:var(--accent);
     font-weight:700;
-    color:var(--sega-blue-dark);
-    font-size:0.95rem;
-    letter-spacing:0.2px;
+  }
+
+  .sc-search-option:hover,
+  .sc-search-option.active{
+    background:var(--sega-blue);
+    color:#fff;
+  }
+
+  .sc-search-option.active mark,
+  .sc-search-option:hover mark{
+    color:#fff;
+    text-decoration:underline;
+  }
+
+  .sc-search-empty{
+    margin:0;
+    padding:12px 14px;
+    color:var(--muted);
+    font-size:15px;
   }
 
   .sc-dropdown{
     position:relative;
     width:100%;
-    max-width:460px;
   }
 
   .sc-dropdown-trigger{
     width:100%;
-    padding:13px 44px 13px 16px;
-    border:1px solid #c9d8ec;
-    border-radius:14px;
-    background:#ffffff;
-    color:var(--text);
-    font-size:1rem;
-    font-family:Arial, Helvetica, sans-serif;
+    height:48px;
+    padding:0 44px 0 16px;
+    background:var(--bg);
+    border:2px solid var(--sega-blue-edge);
+    color:#fff;
+    font-family:var(--body);
+    font-size:16px;
     font-weight:600;
     text-align:left;
-    box-shadow:0 6px 18px rgba(0,0,0,0.06);
-    outline:none;
     cursor:pointer;
-    transition:border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
     position:relative;
     white-space:nowrap;
     overflow:hidden;
     text-overflow:ellipsis;
+    outline:none;
   }
 
   .sc-dropdown-trigger::after{
     content:"";
     position:absolute;
-    right:14px;
+    right:18px;
     top:50%;
-    width:10px;
-    height:10px;
-    border-right:2px solid var(--sega-blue);
-    border-bottom:2px solid var(--sega-blue);
-    transform:translateY(-65%) rotate(45deg);
-    transition:transform 0.2s ease;
+    border-left:6px solid transparent;
+    border-right:6px solid transparent;
+    border-top:8px solid var(--sega-blue-light);
+    transform:translateY(-50%);
   }
 
   .sc-dropdown.open .sc-dropdown-trigger::after{
-    transform:translateY(-35%) rotate(-135deg);
+    transform:translateY(-50%) rotate(180deg);
   }
 
   .sc-dropdown-trigger:hover{
-    border-color:#a9c3e7;
-    box-shadow:0 8px 22px rgba(0,0,0,0.08);
+    border-color:var(--sega-blue-light);
   }
 
-  .sc-dropdown-trigger:focus{
-    border-color:var(--sega-blue);
-    box-shadow:0 0 0 4px rgba(23,86,155,0.14), 0 8px 22px rgba(0,0,0,0.08);
+  .sc-dropdown-trigger:focus-visible{
+    border-color:var(--sega-blue-light);
+    box-shadow:0 0 0 3px rgba(127,182,255,0.35);
   }
 
   .sc-dropdown-menu{
@@ -209,14 +327,12 @@
     top:calc(100% + 8px);
     left:0;
     width:100%;
-    max-height:320px;
+    max-height:340px;
     overflow-y:auto;
-    background:#fff;
-    border:1px solid #c9d8ec;
-    border-radius:14px;
-    box-shadow:0 12px 28px rgba(0,0,0,0.12);
-    padding:8px;
-    z-index:2000;
+    background:var(--bg);
+    border:2px solid var(--sega-blue-light);
+    box-shadow:6px 6px 0 var(--bg-deep);
+    z-index:30;
     display:none;
   }
 
@@ -225,464 +341,606 @@
   }
 
   .sc-dropdown-item{
+    display:block;
     width:100%;
-    border:none;
+    padding:12px 14px;
     background:transparent;
-    padding:11px 12px;
-    border-radius:10px;
-    text-align:left;
-    font-size:0.97rem;
-    font-family:Arial, Helvetica, sans-serif;
+    border:0;
+    border-bottom:1px solid var(--line);
     color:var(--text);
+    font-family:var(--body);
+    font-size:15px;
+    text-align:left;
     cursor:pointer;
     white-space:nowrap;
     overflow:hidden;
     text-overflow:ellipsis;
   }
 
-  .sc-dropdown-item:hover{
-    background:#eef4ff;
-    color:var(--sega-blue-dark);
+  .sc-dropdown-item:last-child{
+    border-bottom:0;
   }
 
-  .sc-dropdown-item:focus{
+  .sc-dropdown-item:hover,
+  .sc-dropdown-item:focus-visible{
     outline:none;
-    background:#e5efff;
+    background:var(--sega-blue);
+    color:#fff;
+  }
+
+  .sc-dropdown-item.selected{
+    color:var(--accent);
+    font-weight:700;
+  }
+
+  .sc-dropdown-item.selected:hover,
+  .sc-dropdown-item.selected:focus-visible{
+    color:#fff;
+  }
+
+  .sc-field-console{
+    flex:1.4 1 200px;
+  }
+
+  .sc-console-menu{
+    padding:0;
+    max-height:none;
+    overflow:visible;
+  }
+
+  .sc-console-filter-input{
+    display:block;
+    width:100%;
+    height:44px;
+    padding:0 14px;
+    background:var(--card);
+    border:0;
+    border-bottom:2px solid var(--sega-blue-edge);
+    border-radius:0;
+    color:#fff;
+    font-family:var(--body);
+    font-size:15px;
+    outline:none;
+    -webkit-appearance:none;
+    appearance:none;
+  }
+
+  .sc-console-filter-input::placeholder{
+    color:#7f93bd;
+  }
+
+  .sc-console-filter-input:focus{
+    background:#15244a;
+  }
+
+  .sc-console-list{
+    max-height:300px;
+    overflow-y:auto;
+  }
+
+  .sc-console-option{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+
+  .sc-console-option-name{
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .sc-console-option-count{
+    flex:none;
+    font-size:12px;
+    font-weight:700;
+    color:var(--muted);
+  }
+
+  .sc-console-option:hover .sc-console-option-count,
+  .sc-console-option:focus-visible .sc-console-option-count{
+    color:#cfe2ff;
+  }
+
+  .sc-console-chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .sc-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:40px;
+    padding:0 14px;
+    background:var(--bg);
+    border:2px solid var(--line);
+    color:var(--text);
+    font-family:var(--body);
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background 0.1s steps(2), border-color 0.1s steps(2);
+  }
+
+  .sc-chip:hover,
+  .sc-chip:focus-visible{
+    border-color:var(--sega-blue-light);
+    outline:none;
+  }
+
+  .sc-chip[aria-pressed="true"]{
+    background:var(--sega-blue);
+    border-color:var(--sega-blue-light);
+    color:#fff;
+  }
+
+  .sc-search-option-meta{
+    display:block;
+    margin-top:2px;
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  .sc-search-option:hover .sc-search-option-meta,
+  .sc-search-option.active .sc-search-option-meta{
+    color:#cfe2ff;
   }
 
   .sc-page-content{
-    min-height:300px;
+    display:flex;
+    flex-direction:column;
+    gap:28px;
   }
 
   .sc-results-message{
     margin:0;
+    padding:40px 20px;
+    text-align:center;
     color:var(--muted);
-    text-align:center;
+    border:2px dashed var(--line);
   }
-  
-  .sc-game-wrap{
-  margin-top:28px;
-}
 
-.sc-game-card{
-  width:100%;
-  max-width:1100px;
-  margin:0 auto;
-  background:#fff;
-  border:1px solid var(--border);
-  border-radius:18px;
-  box-shadow:0 10px 30px rgba(0,0,0,0.08);
-  padding:28px;
-  display:flex;
-  align-items:flex-start;
-  gap:24px;
-  text-align:left;
-}
-
-.sc-game-left{
-  display:flex;
-  gap:18px;
-  align-items:flex-start;
-  flex:1;
-}
-
-.sc-game-art-wrap{
-  flex:0 0 140px;
-  display:flex;
-  justify-content:center;
-  align-items:flex-start;
-}
-
-.sc-game-art{
-  width:140px;
-  height:190px;
-  border-radius:18px;
-  object-fit:cover;
-  display:block;
-  background:#eef4ff;
-  border:1px solid #dbe4f0;
-}
-
-.sc-game-art-placeholder{
-  width:140px;
-  height:190px;
-  border-radius:18px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:#eef4ff;
-  color:var(--sega-blue-dark);
-  border:1px solid #dbe4f0;
-  font-size:2.2rem;
-  font-weight:800;
-  text-align:center;
-  padding:12px;
-}
-
-.sc-game-info{
-  flex:1 1 auto;
-  display:flex;
-  flex-direction:column;
-  justify-content:flex-start;
-}
-
-.sc-game-name{
-  margin:0 0 12px;
-  font-size:1.8rem;
-  color:var(--sega-blue-dark);
-  line-height:1.1;
-}
-
-.sc-game-note{
-  margin:0;
-  color:var(--muted);
-  font-size:0.98rem;
-  line-height:1.5;
-}
-
-.sc-game-console{
-  margin:0 0 10px;
-  font-size:1rem;
-  color:var(--muted);
-  font-weight:600;
-}
-
-.sc-game-right{
-  min-width:220px;
-  text-align:left;
-}
-
-.sc-game-quickstats{
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-  font-size:0.95rem;
-  color:var(--text);
-}
-
-.sc-game-quickstats div{
-  padding:6px 0;
-}
-
-.sc-game-console{
-  margin:0 0 10px;
-  font-size:1rem;
-  color:var(--muted);
-  font-weight:600;
-}
-
-.sc-game-runs-wrap{
-  margin-top:20px;
-  max-width:1100px;
-  margin-left:auto;
-  margin-right:auto;
-}
-
-.sc-game-runs-card{
-  width:100%;
-  background:#fff;
-  border:1px solid var(--border);
-  border-radius:18px;
-  box-shadow:0 10px 30px rgba(0,0,0,0.08);
-  padding:24px;
-  text-align:left;
-}
-
-.sc-game-runs-title{
-  margin:0 0 18px;
-  font-size:1.35rem;
-  color:var(--sega-blue-dark);
-  line-height:1.1;
-  text-align:center;
-  text-transform:uppercase;
-}
-
-.sc-game-runs-table-wrap{
-  width:100%;
-  overflow-x:auto;
-  border:1px solid var(--border);
-  border-radius:14px;
-  background:#fff;
-}
-
-.sc-game-runs-table{
-  width:100%;
-  border-collapse:collapse;
-  min-width:950px;
-}
-
-.sc-game-runs-table thead{
-  background:var(--sega-blue-dark);
-}
-
-.sc-game-runs-table th{
-  color:#fff;
-  font-weight:800;
-  letter-spacing:0.3px;
-}
-
-.sc-game-runs-table th,
-.sc-game-runs-table td{
-  padding:12px 14px;
-  text-align:left;
-  border-bottom:1px solid #e7edf5;
-  font-size:0.95rem;
-  line-height:1.35;
-}
-
-.sc-game-runs-table tbody tr:hover{
-  background:#f8fbff;
-}
-
-@media (max-width: 900px){
   .sc-game-card{
-    flex-direction:column;
-    gap:18px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:28px;
+    padding:28px;
+    background:var(--card);
+    border:2px solid var(--sega-blue-edge);
+    box-shadow:8px 8px 0 var(--bg-deep);
   }
 
-  .sc-game-right{
-    width:100%;
-  }
-
-  .sc-game-runs-card{
-    padding:20px;
-  }
-
-  .sc-game-runs-title{
-    font-size:1.2rem;
-  }
-
-  .sc-game-runs-table th,
-  .sc-game-runs-table td{
-    padding:10px 12px;
-    font-size:0.9rem;
-  }
-}
-
-.sc-game-link{
-  background:none;
-  border:none;
-  padding:0;
-  margin:0;
-  color:var(--sega-blue);
-  font:inherit;
-  font-weight:700;
-  text-align:left;
-  cursor:pointer;
-  text-decoration:none;
-}
-
-.sc-game-link:hover{
-  color:var(--sega-blue-dark);
-  text-decoration:underline;
-}
-
-.sc-game-runs-table td a{
-  color:inherit;
-  text-decoration:none;
-  font-weight:inherit;
-}
-
-.sc-game-runs-table td a:hover{
-  text-decoration:underline;
-}
-
-.sc-modal{
-  position:fixed;
-  inset:0;
-  background:rgba(10,18,30,0.7);
-  display:none;
-  align-items:center;
-  justify-content:center;
-  padding:24px;
-  z-index:5000;
-}
-
-.sc-modal.open{
-  display:flex;
-}
-
-.sc-modal-content{
-  width:min(900px, 100%);
-  max-height:90vh;
-  overflow-y:auto;
-  background:#fff;
-  border-radius:18px;
-  box-shadow:0 20px 60px rgba(0,0,0,0.25);
-  position:relative;
-  padding:28px;
-  text-align:left;
-}
-
-.sc-modal-close{
-  position:absolute;
-  top:14px;
-  right:14px;
-  width:40px;
-  height:40px;
-  border:none;
-  border-radius:999px;
-  background:#eef4ff;
-  color:var(--sega-blue-dark);
-  font-size:1.4rem;
-  line-height:1;
-  cursor:pointer;
-  font-weight:700;
-}
-
-.sc-modal-nav{
-  display:flex;
-  justify-content:space-between;
-  margin-bottom:12px;
-}
-
-.sc-modal-nav button{
-  background:#eef4ff;
-  border:1px solid #cfe0ff;
-  color:var(--sega-blue-dark);
-  font-weight:700;
-  padding:8px 14px;
-  border-radius:10px;
-  cursor:pointer;
-}
-
-.sc-modal-nav button:disabled{
-  opacity:0.4;
-  cursor:default;
-}
-
-.sc-modal-title{
-  margin:0 40px 8px 0;
-  font-size:1.8rem;
-  color:var(--sega-blue-dark);
-  line-height:1.15;
-}
-
-.sc-modal-subtitle{
-  margin:0 0 18px;
-  color:var(--muted);
-  font-size:1rem;
-  line-height:1.6;
-}
-
-.sc-modal-event{
-  font-size:1.15rem;
-  font-weight:700;
-  color:var(--sega-blue-dark);
-  margin-bottom:6px;
-}
-
-.sc-modal-meta-line + .sc-modal-meta-line{
-  margin-top:4px;
-}
-
-.sc-modal-subtitle a{
-  color:inherit;
-  text-decoration:none;
-  font-weight:inherit;
-}
-
-.sc-modal-subtitle a:hover{
-  text-decoration:underline;
-}
-
-.sc-modal-video{
-  width:100%;
-  aspect-ratio:16 / 9;
-  border:none;
-  border-radius:14px;
-  background:#000;
-  display:block;
-}
-
-.sc-modal-video + .sc-modal-video{
-  margin-top:16px;
-}
-
-.sc-modal-message{
-  margin:16px 0 0;
-  color:var(--muted);
-}
-
-.sc-race-tables-wrap{
-  display:flex;
-  justify-content:center;
-  gap:18px;
-  flex-wrap:wrap;
-  margin:0 0 18px;
-}
-
-.sc-race-box{
-  min-width:320px;
-  max-width:420px;
-  background:#f8fbff;
-  border:1px solid var(--border);
-  border-radius:14px;
-  box-shadow:0 6px 18px rgba(0,0,0,0.06);
-  overflow:hidden;
-}
-
-.sc-race-title{
-  background:var(--sega-blue-dark);
-  color:#fff;
-  font-weight:800;
-  letter-spacing:0.3px;
-  text-align:center;
-  padding:10px 14px;
-}
-
-.sc-race-table{
-  width:100%;
-  border-collapse:collapse;
-}
-
-.sc-race-table th,
-.sc-race-table td{
-  padding:10px 12px;
-  border-bottom:1px solid #e7edf5;
-  font-size:0.95rem;
-  text-align:center;
-}
-
-.sc-race-table th{
-  background:#eef4ff;
-  color:var(--sega-blue-dark);
-  font-weight:800;
-}
-
-.sc-race-table td:first-child,
-.sc-race-table th:first-child{
-  text-align:left;
-}
-
-@media (max-width: 900px){
-  .sc-game-card{
-    flex-direction:column;
-    text-align:center;
-    padding:20px;
-    gap:18px;
-    align-items:center;
-  }
-
-  .sc-game-left{
-    flex-direction:column;
-    align-items:center;
+  .sc-game-art-wrap{
+    flex:none;
   }
 
   .sc-game-art,
   .sc-game-art-placeholder{
-    width:120px;
-    height:165px;
+    width:150px;
+    height:205px;
+    display:block;
+    border:2px solid var(--line);
+    background:var(--bg);
   }
 
-  .sc-game-name{
-    font-size:1.45rem;
+  .sc-game-art{
+    object-fit:cover;
+  }
+
+  .sc-game-art-placeholder{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:var(--pixel);
+    font-size:42px;
+    color:var(--sega-blue-light);
+    text-shadow:4px 4px 0 var(--bg-deep);
   }
 
   .sc-game-info{
-    align-items:center;
+    flex:1 1 360px;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
   }
-}
+
+  .sc-game-name{
+    margin:0;
+    font-family:var(--pixel);
+    font-size:22px;
+    line-height:1.5;
+    font-weight:400;
+    color:#fff;
+    overflow-wrap:anywhere;
+  }
+
+  .sc-game-consoles{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .sc-game-consoles-label{
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+
+  .sc-game-console{
+    margin:0;
+    font-size:15px;
+    color:var(--text-soft);
+  }
+
+  .sc-game-console strong{
+    color:#fff;
+  }
+
+  .sc-game-stats{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+    gap:12px;
+    margin-top:auto;
+  }
+
+  .sc-stat{
+    padding:14px 16px;
+    background:var(--bg);
+    border:2px solid var(--line);
+    min-width:0;
+  }
+
+  .sc-stat-label{
+    font-family:var(--pixel);
+    font-size:9px;
+    line-height:1.5;
+    color:var(--accent);
+  }
+
+  .sc-stat-value{
+    margin-top:8px;
+    font-size:20px;
+    font-weight:700;
+    color:#fff;
+    overflow-wrap:anywhere;
+  }
+
+  .sc-stat-value-small{
+    font-size:15px;
+    line-height:1.4;
+  }
+
+  .sc-game-runs-title{
+    margin:0 0 14px;
+    font-family:var(--pixel);
+    font-size:13px;
+    line-height:1.5;
+    font-weight:400;
+    color:var(--sega-blue-light);
+  }
+
+  .sc-table-wrap{
+    width:100%;
+    overflow-x:auto;
+    border:2px solid var(--sega-blue-edge);
+    background:var(--card);
+  }
+
+  .sc-table{
+    width:100%;
+    min-width:900px;
+    border-collapse:collapse;
+  }
+
+  .sc-table thead{
+    background:var(--sega-blue);
+  }
+
+  .sc-table th{
+    padding:14px 16px;
+    text-align:left;
+    font-family:var(--pixel);
+    font-size:10px;
+    line-height:1.5;
+    font-weight:400;
+    color:#fff;
+    white-space:nowrap;
+  }
+
+  .sc-table td{
+    padding:12px 16px;
+    text-align:left;
+    font-size:15px;
+    line-height:1.4;
+    color:var(--text-soft);
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+
+  .sc-table tbody tr:last-child td{
+    border-bottom:0;
+  }
+
+  .sc-table tbody tr:hover{
+    background:var(--row-hover);
+  }
+
+  .sc-table td.sc-cell-date{
+    white-space:nowrap;
+    color:var(--muted);
+  }
+
+  .sc-table td a{
+    color:var(--sega-blue-light);
+    text-decoration:none;
+  }
+
+  .sc-table td a:hover,
+  .sc-table td a:focus-visible{
+    color:#fff;
+    text-decoration:underline;
+  }
+
+  .sc-game-link{
+    display:inline-flex;
+    align-items:flex-start;
+    gap:10px;
+    min-height:36px;
+    padding:0;
+    margin:0;
+    background:none;
+    border:0;
+    color:#fff;
+    font:inherit;
+    font-weight:700;
+    text-align:left;
+    cursor:pointer;
+  }
+
+  .sc-game-marker{
+    flex:none;
+    width:24px;
+    height:24px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--sega-blue);
+    color:#fff;
+    font-size:10px;
+    transition:background 0.1s steps(2);
+  }
+
+  .sc-game-text{
+    padding-top:2px;
+  }
+
+  .sc-game-link:hover .sc-game-text,
+  .sc-game-link:focus-visible .sc-game-text{
+    text-decoration:underline;
+    text-decoration-color:var(--sega-blue-light);
+    text-underline-offset:4px;
+  }
+
+  .sc-game-link:hover .sc-game-marker,
+  .sc-game-link:focus-visible .sc-game-marker{
+    background:var(--accent);
+    color:var(--bg);
+  }
+
+  .sc-modal{
+    position:fixed;
+    inset:0;
+    background:rgba(5,10,24,0.85);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    z-index:5000;
+  }
+
+  .sc-modal.open{
+    display:flex;
+  }
+
+  .sc-modal-content{
+    width:min(900px, 100%);
+    max-height:90vh;
+    overflow-y:auto;
+    background:var(--card);
+    border:2px solid var(--sega-blue-edge);
+    box-shadow:8px 8px 0 var(--bg-deep);
+    position:relative;
+    padding:28px;
+    text-align:left;
+  }
+
+  .sc-modal-close{
+    position:absolute;
+    top:14px;
+    right:14px;
+    width:44px;
+    height:44px;
+    border:2px solid var(--sega-blue-edge);
+    background:var(--bg);
+    color:#fff;
+    font-size:1.4rem;
+    line-height:1;
+    cursor:pointer;
+  }
+
+  .sc-modal-close:hover,
+  .sc-modal-close:focus-visible{
+    background:var(--sega-blue);
+    border-color:var(--sega-blue-light);
+  }
+
+  .sc-modal-nav{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    margin:0 58px 18px 0;
+  }
+
+  .sc-modal-nav button{
+    min-height:44px;
+    padding:0 16px;
+    background:var(--bg);
+    border:2px solid var(--sega-blue-edge);
+    color:var(--text);
+    font-family:var(--body);
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+  }
+
+  .sc-modal-nav button:hover:not(:disabled),
+  .sc-modal-nav button:focus-visible:not(:disabled){
+    background:var(--sega-blue);
+    border-color:var(--sega-blue-light);
+    color:#fff;
+  }
+
+  .sc-modal-nav button:disabled{
+    opacity:0.35;
+    cursor:default;
+  }
+
+  .sc-modal-title{
+    margin:0 0 10px;
+    font-family:var(--pixel);
+    font-size:20px;
+    line-height:1.5;
+    font-weight:400;
+    color:#fff;
+    overflow-wrap:anywhere;
+  }
+
+  .sc-modal-subtitle{
+    margin:0 0 20px;
+    color:var(--text-soft);
+    font-size:1rem;
+    line-height:1.6;
+  }
+
+  .sc-modal-event{
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin-bottom:6px;
+  }
+
+  .sc-modal-meta-line + .sc-modal-meta-line{
+    margin-top:4px;
+  }
+
+  .sc-modal-type{
+    font-weight:700;
+    color:#fff;
+  }
+
+  .sc-modal-commentary{
+    color:var(--muted);
+  }
+
+  .sc-modal-subtitle a{
+    color:var(--sega-blue-light);
+    text-decoration:none;
+    font-weight:600;
+  }
+
+  .sc-modal-subtitle a:hover,
+  .sc-modal-subtitle a:focus-visible{
+    color:#fff;
+    text-decoration:underline;
+  }
+
+  .sc-modal-video{
+    width:100%;
+    aspect-ratio:16 / 9;
+    border:2px solid var(--sega-blue-edge);
+    background:#000;
+    display:block;
+  }
+
+  .sc-modal-video + .sc-modal-video{
+    margin-top:16px;
+  }
+
+  .sc-modal-message{
+    margin:16px 0 0;
+    color:var(--muted);
+  }
+
+  .sc-race-tables-wrap{
+    display:flex;
+    flex-wrap:wrap;
+    gap:18px;
+    margin:0 0 20px;
+  }
+
+  .sc-race-box{
+    flex:1 1 320px;
+    max-width:420px;
+    background:var(--bg);
+    border:2px solid var(--sega-blue-edge);
+    overflow:hidden;
+  }
+
+  .sc-race-title{
+    background:var(--sega-blue);
+    color:#fff;
+    font-family:var(--pixel);
+    font-size:10px;
+    line-height:1.5;
+    padding:12px 14px;
+  }
+
+  .sc-race-table{
+    width:100%;
+    border-collapse:collapse;
+  }
+
+  .sc-race-table th,
+  .sc-race-table td{
+    padding:10px 12px;
+    border-bottom:1px solid var(--line);
+    font-size:0.95rem;
+    text-align:center;
+    color:var(--text-soft);
+  }
+
+  .sc-race-table th{
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:1px;
+    color:var(--muted);
+  }
+
+  .sc-race-table td:first-child,
+  .sc-race-table th:first-child{
+    text-align:left;
+  }
+
+  .sc-race-table tbody tr:first-child td{
+    color:var(--accent);
+    font-weight:700;
+  }
+
+  .sc-race-table tbody tr:last-child td{
+    border-bottom:none;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .sc-nav a, .sc-chip, .sc-game-marker{transition:none;}
+  }
 
   @media (max-width: 900px){
     .sc-header-inner{
@@ -701,56 +959,121 @@
     }
 
     .sc-site-title{
-      font-size:1.25rem;
+      font-size:15px;
     }
 
     .sc-site-tag{
-      font-size:0.85rem;
+      font-size:11px;
     }
 
     .sc-nav{
       justify-content:flex-start;
       width:100%;
-      gap:8px;
+      gap:4px;
     }
 
     .sc-nav a{
-      padding:8px 12px;
-      font-size:0.9rem;
+      padding:10px 10px;
+      font-size:13px;
     }
 
     .sc-page{
-      margin:20px auto 0;
-      padding:0 16px 40px;
-    }
-
-    .sc-card{
-      padding:22px 18px;
+      padding:28px 16px 40px;
     }
 
     .sc-page-header h2{
-      font-size:1.5rem;
+      font-size:18px;
     }
 
-    .sc-page-header p{
-      font-size:0.95rem;
-      line-height:1.6;
+    .sc-page-controls{
+      padding:16px;
     }
 
-    .sc-dropdown{
+    .sc-field-search,
+    .sc-field-dropdown,
+    .sc-field-console{
+      flex:1 1 100%;
+    }
+
+    #gameDropdown .sc-dropdown-menu{
+      width:100%;
       max-width:100%;
     }
 
-    .sc-dropdown-trigger{
+    .sc-console-chips{
+      flex-wrap:nowrap;
+      overflow-x:auto;
+      padding-bottom:6px;
+    }
+
+    .sc-chip{
+      flex:none;
+    }
+
+    .sc-game-card{
+      padding:20px;
+      gap:20px;
+      box-shadow:5px 5px 0 var(--bg-deep);
+    }
+
+    .sc-game-art,
+    .sc-game-art-placeholder{
+      width:110px;
+      height:150px;
+    }
+
+    .sc-game-name{
+      font-size:16px;
+    }
+
+    .sc-game-stats{
+      grid-template-columns:minmax(0, 1fr);
+    }
+
+    .sc-table th{
+      padding:12px;
+    }
+
+    .sc-table td{
+      padding:10px 12px;
+      font-size:14px;
+    }
+
+    .sc-modal{
+      padding:12px;
+    }
+
+    .sc-modal-content{
+      padding:20px;
+    }
+
+    .sc-modal-title{
+      font-size:15px;
+    }
+
+    .sc-modal-subtitle{
       font-size:0.95rem;
     }
 
-    .sc-dropdown-item{
-      font-size:0.95rem;
+    .sc-modal-nav{
+      margin-right:54px;
+    }
+
+    .sc-race-box{
+      max-width:none;
+      flex-basis:100%;
+    }
+
+    .sc-race-table th,
+    .sc-race-table td{
+      font-size:0.9rem;
+      padding:9px 10px;
     }
   }
 </style>
+</head>
 
+<body>
 <header class="sc-header">
   <div class="sc-header-inner">
     <a href="/" class="sc-brand">
@@ -764,7 +1087,7 @@
     <nav class="sc-nav">
       <a href="/event-archive.html">Event Archive</a>
       <a href="/member-directory.html">Members</a>
-      <a href="/game-directory.html">Game Directory</a>
+      <a href="/game-directory.html" aria-current="page">Game Directory</a>
       <a href="/race-directory.html">Races</a>
       <a href="/sega-crew-stats.html">Sega Crew Stats</a>
     </nav>
@@ -772,15 +1095,15 @@
 </header>
 
 <main class="sc-page">
-  <section class="sc-card">
-    <div class="sc-page-header">
-      <h2>SEGA CREW GAME DIRECTORY</h2>
-    </div>
+  <div class="sc-page-header">
+    <h2>Game Directory</h2>
+  </div>
 
-    <div id="controls"></div>
-    <div id="game-directory-content" class="sc-page-content"></div>
-
-    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-    <script src="games.js"></script>
-  </section>
+  <div id="controls"></div>
+  <div id="game-directory-content" class="sc-page-content"></div>
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="games.js"></script>
+</body>
+</html>

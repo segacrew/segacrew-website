@@ -1400,7 +1400,12 @@ document.addEventListener("DOMContentLoaded", () => {
     scrollRaceMatchIntoView(raceTypeSearch);
   });
 
-  Papa.parse(CSV_URL, {
+  function withFreshParam(url) {
+    const separator = url.includes("?") ? "&" : "?";
+    return `${url}${separator}v=${Date.now()}`;
+  }
+
+  Papa.parse(withFreshParam(CSV_URL), {
     download: true,
     header: true,
     skipEmptyLines: true,

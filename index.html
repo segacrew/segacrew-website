@@ -1,19 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Sega Crew</title>
   <link rel="icon" type="image/png" href="/images/favicon.png">
-</head>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
   :root{
     --sega-blue:#17569b;
-    --sega-blue-dark:#083a8c;
-    --bg:#f5f8fc;
-    --card:#ffffff;
-    --text:#1c2430;
-    --muted:#5f6b7a;
-    --border:#dbe4f0;
-    --shadow:0 10px 30px rgba(0,0,0,0.10);
-    --radius:18px;
+    --sega-blue-dark:#0f3f78;
+    --sega-blue-light:#7fb6ff;
+    --sega-blue-edge:#2f5fa8;
+    --bg:#0a1228;
+    --bg-deep:#050a18;
+    --card:#111d3d;
+    --text:#dbe6ff;
+    --text-soft:#c9d6f2;
+    --muted:#9fb3d9;
+    --accent:#ffd23f;
+    --pixel:'Press Start 2P', monospace;
+    --body:Inter, Arial, Helvetica, sans-serif;
     --max:1200px;
   }
 
@@ -21,28 +31,30 @@
 
   body{
     margin:0;
-    font-family:Arial, Helvetica, sans-serif;
+    font-family:var(--body);
     background:var(--bg);
     color:var(--text);
   }
 
   .sc-header{
-    background:linear-gradient(135deg,var(--sega-blue),var(--sega-blue-dark));
+    background:var(--sega-blue);
     color:#fff;
     position:sticky;
     top:0;
     z-index:1000;
-    box-shadow:0 4px 18px rgba(0,0,0,0.15);
+    border-bottom:4px solid var(--bg);
+    box-shadow:0 4px 0 #2f7ad6;
   }
 
   .sc-header-inner{
     max-width:var(--max);
     margin:0 auto;
-    padding:16px 24px;
+    padding:14px 24px;
     display:flex;
     align-items:center;
     justify-content:space-between;
-    gap:24px;
+    flex-wrap:wrap;
+    gap:16px;
   }
 
   .sc-brand{
@@ -58,9 +70,6 @@
     height:52px;
     width:auto;
     display:block;
-    border-radius:10px;
-    background:rgba(255,255,255,0);
-    padding:4px;
   }
 
   .sc-title-wrap{
@@ -69,50 +78,55 @@
 
   .sc-site-title{
     margin:0;
-    font-size:1.5rem;
-    line-height:1.1;
-    font-weight:800;
-    letter-spacing:0.4px;
+    font-family:var(--pixel);
+    font-size:18px;
+    line-height:1.3;
+    font-weight:400;
+    text-transform:uppercase;
+    text-shadow:3px 3px 0 var(--bg);
   }
 
   .sc-site-tag{
-    margin:4px 0 0;
-    font-size:0.92rem;
-    color:rgba(255,255,255,0.85);
+    margin:6px 0 0;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:#cfe2ff;
   }
 
   .sc-nav{
     display:flex;
     flex-wrap:wrap;
-    gap:10px;
+    gap:6px;
     justify-content:flex-end;
   }
 
   .sc-nav a{
-    color:#fff;
+    color:#e6eeff;
     text-decoration:none;
-    padding:10px 14px;
-    border-radius:999px;
-    font-weight:700;
-    font-size:0.95rem;
-    transition:background 0.2s ease, transform 0.2s ease;
+    padding:12px 14px;
+    font-weight:600;
+    font-size:14px;
+    transition:background 0.15s steps(2), color 0.15s steps(2);
   }
 
-  .sc-nav a:hover{
-    background:rgba(255,255,255,0.14);
-    transform:translateY(-1px);
+  .sc-nav a:hover,
+  .sc-nav a:focus-visible{
+    background:var(--sega-blue-dark);
+    color:#fff;
   }
 
   .sc-hero{
     position:relative;
     width:100%;
     overflow:hidden;
-    background:#000;
+    background:var(--bg-deep);
   }
 
   .sc-hero-video{
     width:100%;
-    height:clamp(300px, 52vw, 620px);
+    height:clamp(300px, 40vw, 540px);
     object-fit:cover;
     display:block;
   }
@@ -120,7 +134,9 @@
   .sc-hero-overlay{
     position:absolute;
     inset:0;
-    background:linear-gradient(to top, rgba(0,0,0,0.55), rgba(0,0,0,0.12));
+    background:
+      repeating-linear-gradient(to bottom, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 1px, transparent 1px, transparent 3px),
+      linear-gradient(to top, var(--bg) 0%, rgba(10,18,40,0) 55%);
     display:flex;
     align-items:flex-end;
   }
@@ -129,52 +145,139 @@
     max-width:var(--max);
     width:100%;
     margin:0 auto;
-    padding:34px 24px;
+    padding:0 24px 84px;
     color:#fff;
   }
 
   .sc-hero-content h2{
-    margin:0 0 10px;
-    font-size:clamp(2rem, 4vw, 3.3rem);
-    line-height:1.05;
-    font-weight:900;
-    text-shadow:0 2px 16px rgba(0,0,0,0.35);
+    margin:0;
+    font-family:var(--pixel);
+    font-size:clamp(1.4rem, 3vw, 2.5rem);
+    line-height:1.3;
+    font-weight:400;
+    text-shadow:4px 4px 0 var(--sega-blue);
   }
 
   .sc-hero-content p{
-    margin:0;
+    margin:12px 0 0;
     max-width:720px;
     font-size:1.05rem;
-    color:rgba(255,255,255,0.92);
+    color:var(--text-soft);
+  }
+
+  .sc-hero-content p:empty{
+    display:none;
   }
 
   .sc-main{
     max-width:var(--max);
-    margin:-36px auto 0;
-    padding:0 24px 50px;
+    margin:-40px auto 0;
+    padding:0 24px 64px;
     position:relative;
     z-index:2;
   }
 
   .sc-card{
     background:var(--card);
-    border:1px solid var(--border);
-    border-radius:var(--radius);
-    box-shadow:var(--shadow);
-    padding:34px;
+    border:2px solid var(--sega-blue-edge);
+    box-shadow:8px 8px 0 var(--bg-deep);
+    padding:40px;
+    display:flex;
+    flex-direction:column;
+    gap:28px;
+  }
+
+  .sc-intro{
+    display:flex;
+    flex-wrap:wrap;
+    gap:40px;
+    align-items:flex-start;
+  }
+
+  .sc-intro-text{
+    flex:1 1 460px;
+    min-width:0;
   }
 
   .sc-card h3{
-    margin:0 0 16px;
-    font-size:1.7rem;
-    color:var(--sega-blue-dark);
+    margin:0 0 18px;
+    font-family:var(--pixel);
+    font-size:18px;
+    line-height:1.5;
+    font-weight:400;
+    color:var(--sega-blue-light);
   }
 
   .sc-card p{
-    margin:0 0 18px;
-    line-height:1.7;
-    color:var(--text);
+    margin:0;
+    line-height:1.75;
+    color:var(--text-soft);
     font-size:1rem;
+  }
+
+  .sc-quote{
+    flex:1 1 300px;
+    margin:0;
+    padding:22px 24px;
+    background:var(--bg);
+    border:2px dashed var(--sega-blue-edge);
+    font-size:18px;
+    line-height:1.5;
+    font-weight:600;
+    color:#fff;
+  }
+
+  .sc-buttons{
+    display:flex;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+
+  .sc-btn{
+    display:inline-flex;
+    align-items:center;
+    min-height:48px;
+    padding:0 20px;
+    text-decoration:none;
+    font-weight:700;
+    font-size:15px;
+    border:2px solid transparent;
+    transition:transform 0.1s steps(2), box-shadow 0.1s steps(2);
+  }
+
+  .sc-btn:hover,
+  .sc-btn:focus-visible{
+    transform:translate(-2px, -2px);
+    box-shadow:6px 6px 0 var(--bg-deep);
+  }
+
+  .sc-btn:active{
+    transform:translate(2px, 2px);
+    box-shadow:2px 2px 0 var(--bg-deep);
+  }
+
+  .sc-btn-primary{
+    background:var(--sega-blue);
+    border-color:var(--sega-blue-light);
+    box-shadow:4px 4px 0 var(--bg-deep);
+    color:#fff;
+    font-family:var(--pixel);
+    font-weight:400;
+    font-size:11px;
+    text-transform:uppercase;
+  }
+
+  .sc-btn-secondary{
+    background:var(--accent);
+    border-color:var(--bg-deep);
+    box-shadow:4px 4px 0 var(--bg-deep);
+    color:var(--bg);
+  }
+
+  .sc-btn-outline{
+    background:transparent;
+    border-color:var(--sega-blue-edge);
+    color:var(--text);
   }
 
   .sc-meta{
@@ -182,107 +285,96 @@
     align-items:center;
     justify-content:space-between;
     flex-wrap:wrap;
-    gap:14px;
-    margin:22px 0 28px;
+    gap:16px;
+    padding:18px 20px;
+    background:var(--bg);
+    border:2px solid #1e3a6e;
   }
 
   .sc-pill{
-    background:#eef4ff;
-    color:var(--sega-blue-dark);
-    border:1px solid #cfe0ff;
-    border-radius:999px;
-    padding:10px 14px;
-    font-size:0.95rem;
-    font-weight:700;
-    height:42px;
     display:flex;
     align-items:center;
+    flex-wrap:wrap;
+    gap:14px;
+  }
+
+  .sc-pill-dot{
+    width:10px;
+    height:10px;
+    background:var(--accent);
+    display:inline-block;
+    animation:sc-blink 1s steps(1) infinite;
+  }
+
+  .sc-pill-label{
+    font-family:var(--pixel);
+    font-size:11px;
+    color:var(--accent);
+    text-transform:uppercase;
+  }
+
+  .sc-pill-name{
+    font-size:16px;
+    font-weight:700;
+    color:#fff;
+  }
+
+  .sc-pill-date{
+    font-size:15px;
+    color:var(--muted);
+  }
+
+  @keyframes sc-blink{
+    50%{opacity:0;}
   }
 
   .sc-social-icons{
     display:flex;
     align-items:center;
-    gap:10px;
+    flex-wrap:wrap;
+    gap:8px;
   }
 
   .sc-social-icons a{
     display:flex;
     align-items:center;
+    justify-content:center;
+    width:48px;
+    height:48px;
+    border:2px solid var(--sega-blue-edge);
+    background:var(--card);
+    transition:background 0.1s steps(2), border-color 0.1s steps(2);
+  }
+
+  .sc-social-icons a:hover,
+  .sc-social-icons a:focus-visible{
+    background:var(--sega-blue);
+    border-color:var(--sega-blue-light);
   }
 
   .sc-social-icons img{
-    height:42px;
+    height:28px;
     width:auto;
     display:block;
     object-fit:contain;
-    transition:transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
-  }
-
-  .sc-social-icons img:hover{
-    transform:translateY(-2px) scale(1.05);
-    opacity:0.9;
-    box-shadow:0 4px 12px rgba(0,0,0,0.25);
-  }
-
-  .sc-buttons{
-    display:flex;
-    flex-wrap:wrap;
-    gap:12px;
-    margin-top:10px;
-  }
-
-  .sc-btn{
-    display:inline-block;
-    text-decoration:none;
-    padding:12px 18px;
-    border-radius:12px;
-    font-weight:800;
-    transition:transform 0.2s ease, opacity 0.2s ease;
-  }
-
-  .sc-btn:hover{
-    transform:translateY(-1px);
-    opacity:0.95;
-  }
-
-  .sc-btn-primary{
-    background:var(--sega-blue);
-    color:#fff;
-  }
-
-  .sc-btn-secondary{
-    background:#111827;
-    color:#fff;
-  }
-
-  .sc-btn-outline{
-    background:#fff;
-    color:var(--sega-blue-dark);
-    border:1px solid var(--border);
-  }
-
-  .sc-social{
-    display:flex;
-    flex-wrap:wrap;
-    gap:12px;
-    margin-top:26px;
-  }
-
-  .sc-social a{
-    text-decoration:none;
-    color:var(--muted);
-    font-weight:700;
-  }
-
-  .sc-social a:hover{
-    color:var(--sega-blue);
   }
 
   .sc-twitch{
-    margin-top:24px;
-    border-radius:var(--radius);
-    overflow:hidden;
-    box-shadow:var(--shadow);
+    border:2px solid var(--sega-blue-edge);
+    background:var(--bg-deep);
+  }
+
+  .sc-twitch iframe{
+    display:block;
+    width:100%;
+    height:auto;
+    aspect-ratio:16 / 9;
+    border:0;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .sc-pill-dot{animation:none;}
+    .sc-btn, .sc-nav a, .sc-social-icons a{transition:none;}
   }
 
   @media (max-width: 900px){
@@ -302,62 +394,73 @@
     }
 
     .sc-site-title{
-      font-size:1.25rem;
+      font-size:15px;
     }
 
     .sc-site-tag{
-      font-size:0.85rem;
+      font-size:11px;
     }
 
     .sc-nav{
       justify-content:flex-start;
       width:100%;
-      gap:8px;
+      gap:4px;
     }
 
     .sc-nav a{
-      padding:8px 12px;
-      font-size:0.9rem;
+      padding:10px 10px;
+      font-size:13px;
     }
 
     .sc-hero-video{
-      height:220px;
+      height:240px;
     }
 
     .sc-hero-content{
-      padding:20px 16px;
+      padding:0 16px 48px;
     }
 
     .sc-hero-content h2{
-      font-size:1.8rem;
-      margin:0 0 6px;
+      font-size:1.15rem;
     }
 
     .sc-main{
-      margin:-20px auto 0;
+      margin:-24px auto 0;
       padding:0 16px 40px;
     }
 
     .sc-card{
       padding:22px 18px;
+      gap:22px;
+      box-shadow:5px 5px 0 var(--bg-deep);
+    }
+
+    .sc-intro{
+      gap:20px;
     }
 
     .sc-card h3{
-      font-size:1.4rem;
+      font-size:14px;
     }
 
     .sc-card p{
       font-size:0.95rem;
-      line-height:1.6;
+      line-height:1.65;
+    }
+
+    .sc-quote{
+      font-size:16px;
+      padding:18px;
     }
 
     .sc-buttons{
       flex-direction:column;
-      gap:10px;
+      gap:12px;
     }
 
     .sc-btn{
       width:100%;
+      justify-content:center;
       text-align:center;
     }
 
@@ -366,27 +469,19 @@
       align-items:flex-start;
     }
 
-    .sc-pill{
-      width:100%;
-      height:auto;
-      min-height:42px;
-    }
-
-    .sc-social-icons{
-      flex-wrap:wrap;
-      gap:8px;
+    .sc-social-icons a{
+      width:44px;
+      height:44px;
     }
 
     .sc-social-icons img{
-      height:36px;
-    }
-
-    .sc-twitch iframe{
-      height:220px;
+      height:24px;
     }
   }
 </style>
+</head>
 
+<body>
 <header class="sc-header">
   <div class="sc-header-inner">
     <a href="/" class="sc-brand">
@@ -405,10 +500,9 @@
       <a href="/sega-crew-stats.html">Sega Crew Stats</a>
     </nav>
   </div>
-  
 </header>
 
-  <section class="sc-hero">
+<section class="sc-hero">
 
   <video
     id="scHeroVideo"
@@ -451,56 +545,64 @@
 
 <main class="sc-main">
   <section class="sc-card">
-    <h3>Home of all things SEGA</h3>
+    <div class="sc-intro">
+      <div class="sc-intro-text">
+        <h3>Home of all things SEGA</h3>
+        <p>
+          Welcome to the Sega Crew. Here you can find out about our upcoming events, find links to our Discord channel and other social media, as well as view the extensive archives of Sega Crew's past events.
+        </p>
+      </div>
+      <blockquote class="sc-quote">"It's only after we've played SEGA that we're free to do anything."</blockquote>
+    </div>
 
-    <p>
-      Welcome to the Sega Crew. Here you can find out about our upcoming events, find links to our Discord channel and other social media, as well as view the extensive archives of Sega Crew's past events. <br />
-      <br />
-      <b>"It's only after we've played SEGA that we're free to do anything."</b>
-    </p>
-    
     <div class="sc-buttons">
       <a class="sc-btn sc-btn-primary" href="https://discord.gg/QN6HvDZ" target="_blank" rel="noopener noreferrer">JOIN the Sega Crew</a>
-      <a class="sc-btn sc-btn-secondary" href="/other-events.html">Collaborations & Special Events</a>
-      <a class="sc-btn sc-btn-outline" href="/sega-crew-gdq">Sega Crew at GDQ</a>
+      <a class="sc-btn sc-btn-secondary" href="/other-events.html">Collaborations &amp; Special Events</a>
+      <a class="sc-btn sc-btn-outline" href="/sega-crew-gdq.html">Sega Crew at GDQ</a>
     </div>
 
     <div class="sc-meta">
       <div class="sc-pill">
-        Upcoming Event: Game Gear-O-Rama (December 05 2026)
+        <span class="sc-pill-dot" aria-hidden="true"></span>
+        <span class="sc-pill-label">Next Event</span>
+        <span class="sc-pill-name">Master8 Reveal Stream</span>
+        <span class="sc-pill-date">February 27 2027</span>
       </div>
 
       <div class="sc-social-icons">
-        <a href="https://twitch.tv/segacrew" target="_blank">
+        <a href="https://twitch.tv/segacrew" target="_blank" rel="noopener noreferrer">
           <img src="images/twitch.png" alt="Twitch">
         </a>
-        
-        <a href="https://discord.gg/QN6HvDZ" target="_blank">
+
+        <a href="https://discord.gg/QN6HvDZ" target="_blank" rel="noopener noreferrer">
           <img src="images/discord.png" alt="Discord">
         </a>
 
-        <a href="https://youtube.com/@segacrew" target="_blank">
+        <a href="https://youtube.com/@segacrew" target="_blank" rel="noopener noreferrer">
           <img src="images/youtube.png" alt="YouTube">
         </a>
 
-        <a href="https://x.com/crew_sega" target="_blank">
+        <a href="https://x.com/crew_sega" target="_blank" rel="noopener noreferrer">
           <img src="images/x_logo.png" alt="X">
         </a>
 
-        <a href="https://bsky.app/profile/segacrew.bsky.social" target="_blank">
+        <a href="https://bsky.app/profile/segacrew.bsky.social" target="_blank" rel="noopener noreferrer">
           <img src="images/bluesky.png" alt="Bluesky">
         </a>
       </div>
     </div>
-    
+
     <div class="sc-twitch">
       <iframe
         src="https://player.twitch.tv/?channel=segacrew&parent=segacrew.com"
         height="480"
         width="100%"
         muted="true"
+        title="Sega Crew live on Twitch"
         allowfullscreen>
       </iframe>
     </div>
   </section>
 </main>
+</body>
+</html>

@@ -1,19 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Other Sega Crew Events</title>
   <link rel="icon" type="image/png" href="/images/favicon.png">
-</head>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
+
   :root{
     --sega-blue:#17569b;
-    --sega-blue-dark:#083a8c;
-    --bg:#f5f8fc;
-    --card:#ffffff;
-    --text:#1c2430;
-    --muted:#5f6b7a;
-    --border:#dbe4f0;
-    --shadow:0 10px 30px rgba(0,0,0,0.10);
-    --radius:18px;
+    --sega-blue-dark:#0f3f78;
+    --sega-blue-light:#7fb6ff;
+    --sega-blue-edge:#2f5fa8;
+    --line:#1e3a6e;
+    --bg:#0a1228;
+    --bg-deep:#050a18;
+    --card:#111d3d;
+    --row-hover:#15244a;
+    --text:#dbe6ff;
+    --text-soft:#c9d6f2;
+    --muted:#9fb3d9;
+    --accent:#ffd23f;
+    --pixel:'Press Start 2P', monospace;
+    --body:Inter, Arial, Helvetica, sans-serif;
     --max:1200px;
   }
 
@@ -21,28 +34,30 @@
 
   body{
     margin:0;
-    font-family:Arial, Helvetica, sans-serif;
+    font-family:var(--body);
     background:var(--bg);
     color:var(--text);
   }
 
   .sc-header{
-    background:linear-gradient(135deg,var(--sega-blue),var(--sega-blue-dark));
+    background:var(--sega-blue);
     color:#fff;
     position:sticky;
     top:0;
     z-index:1000;
-    box-shadow:0 4px 18px rgba(0,0,0,0.15);
+    border-bottom:4px solid var(--bg);
+    box-shadow:0 4px 0 #2f7ad6;
   }
 
   .sc-header-inner{
     max-width:var(--max);
     margin:0 auto;
-    padding:16px 24px;
+    padding:14px 24px;
     display:flex;
     align-items:center;
     justify-content:space-between;
-    gap:24px;
+    flex-wrap:wrap;
+    gap:16px;
   }
 
   .sc-brand{
@@ -58,9 +73,6 @@
     height:52px;
     width:auto;
     display:block;
-    border-radius:10px;
-    background:rgba(255,255,255,0);
-    padding:4px;
   }
 
   .sc-title-wrap{
@@ -69,80 +81,526 @@
 
   .sc-site-title{
     margin:0;
-    font-size:1.5rem;
-    line-height:1.1;
-    font-weight:800;
-    letter-spacing:0.4px;
+    font-family:var(--pixel);
+    font-size:18px;
+    line-height:1.3;
+    font-weight:400;
+    text-transform:uppercase;
+    text-shadow:3px 3px 0 var(--bg);
   }
 
   .sc-site-tag{
-    margin:4px 0 0;
-    font-size:0.92rem;
-    color:rgba(255,255,255,0.85);
+    margin:6px 0 0;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:#cfe2ff;
   }
 
   .sc-nav{
     display:flex;
     flex-wrap:wrap;
-    gap:10px;
+    gap:6px;
     justify-content:flex-end;
   }
 
   .sc-nav a{
-    color:#fff;
+    color:#e6eeff;
     text-decoration:none;
-    padding:10px 14px;
-    border-radius:999px;
-    font-weight:700;
-    font-size:0.95rem;
-    transition:background 0.2s ease, transform 0.2s ease;
+    padding:12px 14px;
+    font-weight:600;
+    font-size:14px;
+    transition:background 0.15s steps(2), color 0.15s steps(2);
   }
 
-  .sc-nav a:hover{
-    background:rgba(255,255,255,0.14);
-    transform:translateY(-1px);
+  .sc-nav a:hover,
+  .sc-nav a:focus-visible,
+  .sc-nav a[aria-current="page"]{
+    background:var(--sega-blue-dark);
+    color:#fff;
   }
 
   .sc-page{
     max-width:var(--max);
-    margin:32px auto 0;
-    padding:0 24px 50px;
-    text-align:center;
-  }
-
-  .sc-card{
-    background:var(--card);
-    border:1px solid var(--border);
-    border-radius:var(--radius);
-    box-shadow:var(--shadow);
-    padding:34px;
+    margin:0 auto;
+    padding:48px 24px 64px;
   }
 
   .sc-page-header{
-    margin-bottom:24px;
+    margin:0 0 28px;
   }
 
   .sc-page-header h2{
-    margin:0 0 8px;
-    font-size:2rem;
-    color:var(--sega-blue-dark);
-  }
-
-  .sc-page-header p{
     margin:0;
-    font-size:1rem;
-    color:var(--muted);
-    line-height:1.6;
+    font-family:var(--pixel);
+    font-size:26px;
+    line-height:1.4;
+    font-weight:400;
+    color:#fff;
+    text-shadow:4px 4px 0 var(--sega-blue);
   }
 
   .sc-page-content{
-    min-height:300px;
+    display:flex;
+    flex-direction:column;
+    gap:28px;
   }
 
   .sc-results-message{
     margin:0;
-    color:var(--muted);
+    padding:32px 20px;
     text-align:center;
+    color:var(--muted);
+    border:2px dashed var(--line);
+  }
+
+  .sc-other-events-controls{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:8px;
+    padding:20px;
+    background:var(--card);
+    border:2px solid var(--sega-blue-edge);
+    position:relative;
+    z-index:20;
+  }
+
+  .sc-other-events-controls::before{
+    content:"Select an event";
+    font-family:var(--pixel);
+    font-size:10px;
+    line-height:1.4;
+    color:var(--accent);
+  }
+
+  .sc-other-events-dropdown{
+    position:relative;
+    width:100%;
+    max-width:640px;
+  }
+
+  .sc-dropdown-trigger{
+    width:100%;
+    height:48px;
+    padding:0 44px 0 16px;
+    background:var(--bg);
+    border:2px solid var(--sega-blue-edge);
+    color:#fff;
+    font-family:var(--body);
+    font-size:16px;
+    font-weight:600;
+    text-align:left;
+    cursor:pointer;
+    position:relative;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    outline:none;
+  }
+
+  .sc-dropdown-trigger::after{
+    content:"";
+    position:absolute;
+    right:18px;
+    top:50%;
+    border-left:6px solid transparent;
+    border-right:6px solid transparent;
+    border-top:8px solid var(--sega-blue-light);
+    transform:translateY(-50%);
+  }
+
+  .sc-dropdown.open .sc-dropdown-trigger::after{
+    transform:translateY(-50%) rotate(180deg);
+  }
+
+  .sc-dropdown-trigger:hover{
+    border-color:var(--sega-blue-light);
+  }
+
+  .sc-dropdown-trigger:focus-visible{
+    border-color:var(--sega-blue-light);
+    box-shadow:0 0 0 3px rgba(127,182,255,0.35);
+  }
+
+  .sc-dropdown-menu{
+    position:absolute;
+    top:calc(100% + 8px);
+    left:0;
+    width:100%;
+    max-height:380px;
+    overflow-y:auto;
+    background:var(--bg);
+    border:2px solid var(--sega-blue-light);
+    box-shadow:6px 6px 0 var(--bg-deep);
+    z-index:30;
+    display:none;
+  }
+
+  .sc-dropdown.open .sc-dropdown-menu{
+    display:block;
+  }
+
+  .sc-dropdown-item{
+    display:block;
+    width:100%;
+    padding:12px 14px;
+    background:transparent;
+    border:0;
+    border-bottom:1px solid var(--line);
+    color:var(--text);
+    font-family:var(--body);
+    font-size:15px;
+    line-height:1.35;
+    text-align:left;
+    cursor:pointer;
+  }
+
+  .sc-dropdown-item:last-child{
+    border-bottom:0;
+  }
+
+  .sc-dropdown-item:hover,
+  .sc-dropdown-item:focus-visible{
+    outline:none;
+    background:var(--sega-blue);
+    color:#fff;
+  }
+
+  .sc-other-events-results{
+    display:flex;
+    flex-direction:column;
+    gap:24px;
+  }
+
+  .sc-other-events-table-box{
+    width:100%;
+    background:var(--card);
+    border:2px solid var(--sega-blue-edge);
+    box-shadow:8px 8px 0 var(--bg-deep);
+    overflow:hidden;
+  }
+
+  .sc-other-events-table-title{
+    padding:16px 18px;
+    background:var(--sega-blue);
+    color:#fff;
+    font-family:var(--pixel);
+    font-size:12px;
+    line-height:1.6;
+  }
+
+  .sc-other-events-table-wrap{
+    width:100%;
+    overflow-x:auto;
+  }
+
+  .sc-other-events-table{
+    width:100%;
+    min-width:720px;
+    border-collapse:collapse;
+  }
+
+  .sc-other-events-table th{
+    padding:10px 16px;
+    background:var(--bg);
+    border-bottom:2px solid var(--line);
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:1px;
+    text-align:left;
+    color:var(--muted);
+  }
+
+  .sc-other-events-table td{
+    padding:12px 16px;
+    border-bottom:1px solid var(--line);
+    font-size:15px;
+    line-height:1.4;
+    color:var(--text-soft);
+    vertical-align:middle;
+  }
+
+  .sc-other-events-table tbody tr:last-child td{
+    border-bottom:0;
+  }
+
+  .sc-other-events-table tbody tr:hover{
+    background:#15244a;
+  }
+
+  .sc-other-events-table:not(.sc-jeopardy-table) th:first-child,
+  .sc-other-events-table:not(.sc-jeopardy-table) td:first-child{
+    width:90px;
+    text-align:center;
+  }
+
+  .sc-other-events-table:not(.sc-jeopardy-table) td:first-child{
+    font-family:var(--pixel);
+    font-size:12px;
+    color:var(--sega-blue-light);
+  }
+
+  .sc-other-events-table:not(.sc-jeopardy-table) td:nth-child(2){
+    color:#fff;
+    font-weight:700;
+  }
+
+  .sc-other-events-table tbody tr:first-child td:first-child{
+    color:var(--accent);
+  }
+
+  .sc-other-events-table a,
+  .sc-modal-subtitle a{
+    color:var(--sega-blue-light);
+    text-decoration:none;
+    font-weight:600;
+  }
+
+  .sc-other-events-table a:hover,
+  .sc-other-events-table a:focus-visible,
+  .sc-modal-subtitle a:hover,
+  .sc-modal-subtitle a:focus-visible{
+    color:#fff;
+    text-decoration:underline;
+  }
+
+  .sc-other-event-link{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    min-height:36px;
+    padding:0;
+    margin:0;
+    background:none;
+    border:0;
+    color:#fff;
+    font:inherit;
+    font-weight:700;
+    text-align:left;
+    cursor:pointer;
+  }
+
+  .sc-other-event-link::before{
+    content:"▶";
+    flex:none;
+    width:24px;
+    height:24px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--sega-blue);
+    color:#fff;
+    font-size:10px;
+    transition:background 0.1s steps(2);
+  }
+
+  .sc-other-event-link:hover,
+  .sc-other-event-link:focus-visible{
+    text-decoration:underline;
+    text-decoration-color:var(--sega-blue-light);
+    text-underline-offset:4px;
+  }
+
+  .sc-other-event-link:hover::before,
+  .sc-other-event-link:focus-visible::before{
+    background:var(--accent);
+    color:var(--bg);
+  }
+
+  .sc-jeopardy-table-box{
+    max-width:560px;
+  }
+
+  .sc-jeopardy-table{
+    min-width:0;
+  }
+
+  .sc-jeopardy-table th:last-child,
+  .sc-jeopardy-table td:last-child{
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .sc-jeopardy-table td{
+    font-size:16px;
+  }
+
+  .sc-jeopardy-table td:last-child{
+    font-weight:700;
+    color:#fff;
+  }
+
+  .sc-jeopardy-table tbody tr:first-child td{
+    background:rgba(255,210,63,0.08);
+  }
+
+  .sc-jeopardy-table tbody tr:first-child td:last-child,
+  .sc-jeopardy-table tbody tr:first-child a{
+    color:var(--accent);
+  }
+
+  .sc-podcast-title{
+    border:2px solid var(--sega-blue-edge);
+    box-shadow:8px 8px 0 var(--bg-deep);
+  }
+
+  .sc-manual-event-video-box{
+    width:100%;
+    padding:16px;
+    background:var(--card);
+    border:2px solid var(--sega-blue-edge);
+    box-shadow:8px 8px 0 var(--bg-deep);
+  }
+
+  .sc-podcast-title + .sc-manual-event-video-box{
+    margin-top:-26px;
+    border-top:0;
+  }
+
+  .sc-manual-event-video{
+    width:100%;
+    aspect-ratio:16 / 9;
+    border:2px solid var(--line);
+    background:#000;
+    display:block;
+  }
+
+  .sc-modal{
+    position:fixed;
+    inset:0;
+    background:rgba(5,10,24,0.85);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    z-index:5000;
+  }
+
+  .sc-modal.open{
+    display:flex;
+  }
+
+  .sc-modal-content{
+    width:min(900px, 100%);
+    max-height:90vh;
+    overflow-y:auto;
+    background:var(--card);
+    border:2px solid var(--sega-blue-edge);
+    box-shadow:8px 8px 0 var(--bg-deep);
+    position:relative;
+    padding:28px;
+    text-align:left;
+  }
+
+  .sc-modal-close{
+    position:absolute;
+    top:14px;
+    right:14px;
+    width:44px;
+    height:44px;
+    border:2px solid var(--sega-blue-edge);
+    background:var(--bg);
+    color:#fff;
+    font-size:1.4rem;
+    line-height:1;
+    cursor:pointer;
+  }
+
+  .sc-modal-close:hover,
+  .sc-modal-close:focus-visible{
+    background:var(--sega-blue);
+    border-color:var(--sega-blue-light);
+  }
+
+  .sc-modal-nav{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    margin:0 58px 18px 0;
+  }
+
+  .sc-modal-nav button{
+    min-height:44px;
+    padding:0 16px;
+    background:var(--bg);
+    border:2px solid var(--sega-blue-edge);
+    color:var(--text);
+    font-family:var(--body);
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+  }
+
+  .sc-modal-nav button:hover:not(:disabled),
+  .sc-modal-nav button:focus-visible:not(:disabled){
+    background:var(--sega-blue);
+    border-color:var(--sega-blue-light);
+    color:#fff;
+  }
+
+  .sc-modal-nav button:disabled{
+    opacity:0.35;
+    cursor:default;
+  }
+
+  .sc-modal-title{
+    margin:0 0 10px;
+    font-family:var(--pixel);
+    font-size:20px;
+    line-height:1.5;
+    font-weight:400;
+    color:#fff;
+    overflow-wrap:anywhere;
+  }
+
+  .sc-modal-subtitle{
+    margin:0 0 20px;
+    color:var(--text-soft);
+    font-size:1rem;
+    line-height:1.6;
+  }
+
+  .sc-modal-event{
+    margin-bottom:6px;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--accent);
+  }
+
+  .sc-modal-meta-line + .sc-modal-meta-line{
+    margin-top:4px;
+  }
+
+  .sc-modal-commentary{
+    color:var(--muted);
+  }
+
+  .sc-modal-video{
+    width:100%;
+    aspect-ratio:16 / 9;
+    border:2px solid var(--sega-blue-edge);
+    background:#000;
+    display:block;
+  }
+
+  .sc-modal-video + .sc-modal-video{
+    margin-top:16px;
+  }
+
+  .sc-modal-message{
+    margin:16px 0 0;
+    color:var(--muted);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .sc-nav a,
+    .sc-other-event-link::before{
+      transition:none;
+    }
   }
 
   @media (max-width: 900px){
@@ -162,44 +620,84 @@
     }
 
     .sc-site-title{
-      font-size:1.25rem;
+      font-size:15px;
     }
 
     .sc-site-tag{
-      font-size:0.85rem;
+      font-size:11px;
     }
 
     .sc-nav{
       justify-content:flex-start;
       width:100%;
-      gap:8px;
+      gap:4px;
     }
 
     .sc-nav a{
-      padding:8px 12px;
-      font-size:0.9rem;
+      padding:10px 10px;
+      font-size:13px;
     }
 
     .sc-page{
-      margin:20px auto 0;
-      padding:0 16px 40px;
-    }
-
-    .sc-card{
-      padding:22px 18px;
+      padding:28px 16px 40px;
     }
 
     .sc-page-header h2{
-      font-size:1.5rem;
+      font-size:16px;
     }
 
-    .sc-page-header p{
-      font-size:0.95rem;
-      line-height:1.6;
+    .sc-other-events-controls{
+      padding:16px;
+    }
+
+    .sc-other-events-dropdown{
+      max-width:none;
+    }
+
+    .sc-other-events-table-title{
+      font-size:10px;
+    }
+
+    .sc-other-events-table-box,
+    .sc-manual-event-video-box,
+    .sc-podcast-title{
+      box-shadow:5px 5px 0 var(--bg-deep);
+    }
+
+    .sc-manual-event-video-box{
+      padding:10px;
+    }
+
+    .sc-podcast-title + .sc-manual-event-video-box{
+      margin-top:-26px;
+    }
+
+    .sc-other-events-table th,
+    .sc-other-events-table td{
+      padding:10px 12px;
+      font-size:14px;
+    }
+
+    .sc-modal{
+      padding:12px;
+    }
+
+    .sc-modal-content{
+      padding:20px;
+    }
+
+    .sc-modal-title{
+      font-size:15px;
+    }
+
+    .sc-modal-nav{
+      margin-right:54px;
     }
   }
 </style>
+</head>
 
+<body>
 <header class="sc-header">
   <div class="sc-header-inner">
     <a href="/" class="sc-brand">
@@ -222,16 +720,16 @@
 </header>
 
 <main class="sc-page">
-  <section class="sc-card">
-    <div class="sc-page-header">
-      <h2>COLLABORATIONS AND OTHER EVENTS</h2>
-    </div>
+  <div class="sc-page-header">
+    <h2>Collaborations and Other Events</h2>
+  </div>
 
-    <div id="other-events-content" class="sc-page-content">
-      <p class="sc-results-message">Other event content will appear here.</p>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-    <script src="other-events.js"></script>
-  </section>
+  <div id="other-events-content" class="sc-page-content">
+    <p class="sc-results-message">Other event content will appear here.</p>
+  </div>
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="other-events.js"></script>
+</body>
+</html>

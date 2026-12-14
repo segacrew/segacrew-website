@@ -1,6 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const controls = document.getElementById("controls");
   const content = document.getElementById("gdq-content");
-  if (!content) return;
+  if (!controls || !content) return;
 
   const IS_LOCAL =
     window.location.hostname === "127.0.0.1" ||
@@ -10,10 +11,23 @@ document.addEventListener("DOMContentLoaded", () => {
     ? "GDQ - MASTER.csv"
     : "GDQ - MASTER.csv";
 
-  injectGdqStyles();
+  const GDQ_TYPES = [
+    { key: "awesome", label: "Awesome Games Done Quick" },
+    { key: "summer", label: "Summer Games Done Quick" },
+    { key: "other", label: "Other GDQ Events" }
+  ];
+
+  let groups = [];
+  let selectedIndex = -1;
+  let typeAheadText = "";
+  let typeAheadTimer = null;
 
   function normalizeName(value) {
     return String(value || "").trim();
+  }
+
+  function normalizeKey(value) {
+    return normalizeName(value).toLowerCase();
   }
 
   function escapeHtml(value) {
@@ -25,13 +39,14 @@ document.addEventListener("DOMContentLoaded", () => {
       .replaceAll("'", "&#39;");
   }
 
-  function normalizeKey(value) {
-    return normalizeName(value).toLowerCase();
+  function withFreshParam(url) {
+    const separator = url.includes("?") ? "&" : "?";
+    return `${url}${separator}v=${Date.now()}`;
   }
 
   function loadCsv(url) {
     return new Promise((resolve, reject) => {
-      Papa.parse(url, {
+      Papa.parse(withFreshParam(url), {
         download: true,
         header: true,
         skipEmptyLines: true,
@@ -68,14 +83,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!game) return "—";
 
     if (!videoUrl) {
-      return escapeHtml(game);
+      return `<span class="sc-gdq-game">${escapeHtml(game)}</span>`;
     }
 
-    return `<a href="${escapeHtml(videoUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(game)}</a>`;
+    return `<a class="sc-gdq-game-link" href="${escapeHtml(videoUrl)}" target="_blank" rel="noopener noreferrer"><span class="sc-gdq-game-marker" aria-hidden="true">▶</span><span class="sc-gdq-game-text">${escapeHtml(game)}</span></a>`;
   }
 
   function buildGdqEventGroups(rows) {
-    const groups = [];
+    const result = [];
     let currentEvent = "";
     let currentGroup = null;
 
@@ -84,22 +99,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (eventName) {
         currentEvent = eventName;
-
-        currentGroup = {
-          event: currentEvent,
-          runs: []
-        };
-
-        groups.push(currentGroup);
+        currentGroup = { event: currentEvent, runs: [] };
+        result.push(currentGroup);
       }
 
       if (!currentGroup && currentEvent) {
-        currentGroup = {
-          event: currentEvent,
-          runs: []
-        };
-
-        groups.push(currentGroup);
+        currentGroup = { event: currentEvent, runs: [] };
+        result.push(currentGroup);
       }
 
       if (!currentGroup) return;
@@ -117,30 +123,165 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
-    return groups.filter(group => group.event && group.runs.length);
+    return result.filter(group => group.event && group.runs.length);
   }
 
   function getGdqType(eventName) {
     const cleanEvent = normalizeKey(eventName);
 
-    if (cleanEvent.includes("awesome games")) {
-      return "awesome";
-    }
-
-    if (cleanEvent.includes("summer games")) {
-      return "summer";
-    }
+    if (cleanEvent.includes("awesome games")) return "awesome";
+    if (cleanEvent.includes("summer games")) return "summer";
 
     return "other";
   }
 
-  function buildEventTable(group) {
-    const tableBox = document.createElement("div");
-    tableBox.className = "sc-gdq-event-table-box";
+  function getTypeLabel(typeKey) {
+    const match = GDQ_TYPES.find(type => type.key === typeKey);
+    return match ? match.label : "";
+  }
 
-    const title = document.createElement("div");
+  const wrapper = document.createElement("div");
+  wrapper.className = "sc-page-controls";
+
+  const label = document.createElement("div");
+  label.className = "sc-label";
+  label.id = "scGdqLabel";
+  label.textContent = "Select a GDQ event";
+
+  const dropdown = document.createElement("div");
+  dropdown.className = "sc-dropdown";
+  dropdown.id = "gdqDropdown";
+
+  const trigger = document.createElement("button");
+  trigger.type = "button";
+  trigger.className = "sc-dropdown-trigger";
+  trigger.id = "gdqDropdownTrigger";
+  trigger.setAttribute("aria-haspopup", "listbox");
+  trigger.setAttribute("aria-expanded", "false");
+  trigger.setAttribute("aria-labelledby", "scGdqLabel gdqDropdownTrigger");
+  trigger.textContent = "Loading events...";
+  trigger.disabled = true;
+
+  const menu = document.createElement("div");
+  menu.className = "sc-dropdown-menu";
+  menu.setAttribute("role", "listbox");
+
+  dropdown.appendChild(trigger);
+  dropdown.appendChild(menu);
+
+  wrapper.appendChild(label);
+  wrapper.appendChild(dropdown);
+
+  controls.appendChild(wrapper);
+
+  function closeMenu() {
+    dropdown.classList.remove("open");
+    trigger.setAttribute("aria-expanded", "false");
+  }
+
+  function openMenu() {
+    dropdown.classList.add("open");
+    trigger.setAttribute("aria-expanded", "true");
+
+    requestAnimationFrame(() => {
+      const selected = menu.querySelector(".sc-dropdown-item.selected");
+      if (selected) selected.scrollIntoView({ block: "center" });
+    });
+  }
+
+  function getMenuItems() {
+    return [...menu.querySelectorAll(".sc-dropdown-item")];
+  }
+
+  function populateMenu() {
+    menu.innerHTML = "";
+
+    GDQ_TYPES.forEach(type => {
+      const typeGroups = groups
+        .map((group, index) => ({ group, index }))
+        .filter(item => item.group.type === type.key);
+
+      if (!typeGroups.length) return;
+
+      const heading = document.createElement("div");
+      heading.className = "sc-dropdown-group";
+      heading.setAttribute("role", "presentation");
+      heading.textContent = type.label;
+      menu.appendChild(heading);
+
+      typeGroups.forEach(({ group, index }) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "sc-dropdown-item";
+        item.setAttribute("role", "option");
+        item.setAttribute("aria-selected", "false");
+        item.dataset.index = String(index);
+        item.dataset.value = group.event;
+        item.textContent = group.event;
+        item.addEventListener("click", () => {
+          setSelected(index);
+          trigger.focus();
+        });
+        menu.appendChild(item);
+      });
+    });
+  }
+
+  function markSelected() {
+    getMenuItems().forEach(item => {
+      const isSelected = Number(item.dataset.index) === selectedIndex;
+      item.classList.toggle("selected", isSelected);
+      item.setAttribute("aria-selected", isSelected ? "true" : "false");
+    });
+  }
+
+  function showMessage(text) {
+    content.innerHTML = "";
+    const msg = document.createElement("p");
+    msg.className = "sc-results-message";
+    msg.textContent = text;
+    content.appendChild(msg);
+  }
+
+  function renderEvent(group) {
+    content.innerHTML = "";
+
+    const banner = document.createElement("section");
+    banner.className = "sc-gdq-banner";
+
+    const info = document.createElement("div");
+    info.className = "sc-gdq-banner-info";
+
+    const typeLabel = document.createElement("div");
+    typeLabel.className = "sc-gdq-banner-type";
+    typeLabel.textContent = getTypeLabel(group.type);
+
+    const title = document.createElement("h3");
     title.className = "sc-gdq-event-title";
     title.textContent = group.event;
+
+    info.appendChild(typeLabel);
+    info.appendChild(title);
+
+    const runnerSet = new Set();
+    group.runs.forEach(row => getRunnerNames(row).forEach(name => runnerSet.add(normalizeKey(name))));
+
+    const chips = document.createElement("div");
+    chips.className = "sc-gdq-chips";
+
+    [
+      `${group.runs.length} ${group.runs.length === 1 ? "run" : "runs"}`,
+      `${runnerSet.size} ${runnerSet.size === 1 ? "runner" : "runners"}`
+    ].forEach(text => {
+      const chip = document.createElement("span");
+      chip.className = "sc-gdq-chip";
+      chip.textContent = text;
+      chips.appendChild(chip);
+    });
+
+    banner.appendChild(info);
+    banner.appendChild(chips);
+    content.appendChild(banner);
 
     const tableWrap = document.createElement("div");
     tableWrap.className = "sc-gdq-table-wrap";
@@ -151,9 +292,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const thead = document.createElement("thead");
     thead.innerHTML = `
       <tr>
-        <th>GAME</th>
-        <th>RUNNER(S)</th>
-        <th>CATEGORY</th>
+        <th scope="col">GAME</th>
+        <th scope="col">RUNNER(S)</th>
+        <th scope="col">CATEGORY</th>
       </tr>
     `;
 
@@ -161,11 +302,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     group.runs.forEach(row => {
       const tr = document.createElement("tr");
-      const runners = getRunnerNames(row);
 
       tr.innerHTML = `
         <td>${buildGameLink(row)}</td>
-        <td>${buildRunnerLinks(runners)}</td>
+        <td>${buildRunnerLinks(getRunnerNames(row))}</td>
         <td>${escapeHtml(normalizeName(row.CATEGORY) || "—")}</td>
       `;
 
@@ -175,238 +315,113 @@ document.addEventListener("DOMContentLoaded", () => {
     table.appendChild(thead);
     table.appendChild(tbody);
     tableWrap.appendChild(table);
-
-    tableBox.appendChild(title);
-    tableBox.appendChild(tableWrap);
-
-    return tableBox;
+    content.appendChild(tableWrap);
   }
 
-  function renderGdqTables(rows) {
-  const groups = buildGdqEventGroups(rows).reverse();
+  function setSelected(index) {
+    selectedIndex = index;
+    closeMenu();
+    markSelected();
 
-  const awesomeGroups = groups.filter(group => getGdqType(group.event) === "awesome");
-  const summerGroups = groups.filter(group => getGdqType(group.event) === "summer");
-  const otherGroups = groups.filter(group => getGdqType(group.event) === "other");
+    const group = groups[index];
 
-  content.innerHTML = "";
-
-  const layout = document.createElement("div");
-  layout.className = "sc-gdq-paired-layout";
-
-  const headerRow = document.createElement("div");
-  headerRow.className = "sc-gdq-paired-row sc-gdq-paired-header-row";
-
-  const awesomeTitle = document.createElement("h3");
-  awesomeTitle.className = "sc-gdq-column-title";
-
-  const summerTitle = document.createElement("h3");
-  summerTitle.className = "sc-gdq-column-title";
-
-  headerRow.appendChild(awesomeTitle);
-  headerRow.appendChild(summerTitle);
-  layout.appendChild(headerRow);
-
-  const maxLength = Math.max(awesomeGroups.length, summerGroups.length);
-
-  if (!maxLength) {
-    const emptyRow = document.createElement("div");
-    emptyRow.className = "sc-gdq-paired-row";
-
-    const awesomeMsg = document.createElement("p");
-    awesomeMsg.className = "sc-results-message";
-    awesomeMsg.textContent = "No Awesome Games events found.";
-
-    const summerMsg = document.createElement("p");
-    summerMsg.className = "sc-results-message";
-    summerMsg.textContent = "No Summer Games events found.";
-
-    emptyRow.appendChild(awesomeMsg);
-    emptyRow.appendChild(summerMsg);
-    layout.appendChild(emptyRow);
-  } else {
-    for (let i = 0; i < maxLength; i++) {
-      const row = document.createElement("div");
-      row.className = "sc-gdq-paired-row";
-
-      const awesomeCell = document.createElement("div");
-      awesomeCell.className = "sc-gdq-paired-cell";
-
-      const summerCell = document.createElement("div");
-      summerCell.className = "sc-gdq-paired-cell";
-
-      if (awesomeGroups[i]) {
-        awesomeCell.appendChild(buildEventTable(awesomeGroups[i]));
-      }
-
-      if (summerGroups[i]) {
-        summerCell.appendChild(buildEventTable(summerGroups[i]));
-      }
-
-      row.appendChild(awesomeCell);
-      row.appendChild(summerCell);
-      layout.appendChild(row);
+    if (!group) {
+      trigger.textContent = "Select a GDQ event";
+      showMessage("Pick a GDQ event to see the Sega Crew's runs.");
+      return;
     }
+
+    trigger.textContent = group.event;
+    renderEvent(group);
   }
 
-  content.appendChild(layout);
+  trigger.addEventListener("click", e => {
+    e.stopPropagation();
 
-  if (otherGroups.length) {
-    const otherWrap = document.createElement("div");
-    otherWrap.className = "sc-gdq-other-wrap";
+    if (dropdown.classList.contains("open")) {
+      closeMenu();
+    } else {
+      openMenu();
+    }
+  });
 
-    const otherTitle = document.createElement("h3");
-    otherTitle.className = "sc-gdq-column-title";
-    otherTitle.textContent = "OTHER GDQ EVENTS";
+  trigger.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" && !dropdown.classList.contains("open")) {
+      e.preventDefault();
+      openMenu();
+      requestAnimationFrame(() => {
+        const target = menu.querySelector(".sc-dropdown-item.selected") || getMenuItems()[0];
+        if (target) target.focus();
+      });
+    }
+  });
 
-    otherWrap.appendChild(otherTitle);
+  menu.addEventListener("keydown", e => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
 
-    otherGroups.forEach(group => {
-      otherWrap.appendChild(buildEventTable(group));
-    });
+    const items = getMenuItems();
+    const index = items.indexOf(document.activeElement);
+    if (index === -1) return;
 
-    content.appendChild(otherWrap);
-  }
-}
+    e.preventDefault();
+    const nextIndex = e.key === "ArrowDown"
+      ? Math.min(index + 1, items.length - 1)
+      : Math.max(index - 1, 0);
+    items[nextIndex].focus();
+  });
 
-  function injectGdqStyles() {
-    if (document.getElementById("sc-gdq-styles")) return;
+  document.addEventListener("click", e => {
+    if (!dropdown.contains(e.target)) closeMenu();
+  });
 
-    const style = document.createElement("style");
-    style.id = "sc-gdq-styles";
-    style.textContent = `
-      .sc-gdq-paired-layout{
-  display:flex;
-  flex-direction:column;
-  gap:18px;
-  margin-top:24px;
-}
+  document.addEventListener("keydown", e => {
+    if (!dropdown.classList.contains("open")) return;
 
-.sc-gdq-paired-row{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:24px;
-  align-items:start;
-}
+    if (e.key === "Escape") {
+      closeMenu();
+      trigger.focus();
+      return;
+    }
 
-.sc-gdq-paired-header-row{
-  margin-bottom:0;
-}
+    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
 
-.sc-gdq-paired-cell{
-  min-width:0;
-}
+    typeAheadText += e.key.toLowerCase();
+    clearTimeout(typeAheadTimer);
+    typeAheadTimer = setTimeout(() => {
+      typeAheadText = "";
+    }, 900);
 
-      .sc-gdq-column-title{
-        margin:0;
-        color:var(--sega-blue-dark);
-        font-size:1.35rem;
-        text-align:center;
-        letter-spacing:0.4px;
-      }
+    const match = getMenuItems().find(item =>
+      normalizeKey(item.dataset.value).includes(typeAheadText)
+    );
 
-      .sc-gdq-event-table-box{
-        background:#fff;
-        border:1px solid var(--border);
-        border-radius:18px;
-        box-shadow:0 10px 30px rgba(0,0,0,0.08);
-        overflow:hidden;
-        text-align:left;
-      }
+    if (match) {
+      match.scrollIntoView({ block: "center" });
+      match.focus({ preventScroll: true });
+    }
+  });
 
-      .sc-gdq-event-title{
-        background:var(--sega-blue-dark);
-        color:#fff;
-        font-weight:800;
-        letter-spacing:0.3px;
-        text-align:center;
-        padding:12px 14px;
-        text-transform:uppercase;
-        line-height:1.25;
-      }
-
-      .sc-gdq-table-wrap{
-        width:100%;
-        overflow-x:auto;
-      }
-
-      .sc-gdq-table{
-        width:100%;
-        border-collapse:collapse;
-        min-width:520px;
-      }
-
-      .sc-gdq-table thead{
-        background:#eef4ff;
-      }
-
-      .sc-gdq-table th{
-        color:var(--sega-blue-dark);
-        font-weight:800;
-        letter-spacing:0.25px;
-      }
-
-      .sc-gdq-table th,
-      .sc-gdq-table td{
-        padding:11px 12px;
-        text-align:left;
-        border-bottom:1px solid #e7edf5;
-        font-size:0.92rem;
-        line-height:1.35;
-        vertical-align:top;
-      }
-
-      .sc-gdq-table tbody tr:hover{
-        background:#f8fbff;
-      }
-
-      .sc-gdq-table a{
-        color:var(--sega-blue);
-        text-decoration:none;
-        font-weight:700;
-      }
-
-      .sc-gdq-table a:hover{
-        color:var(--sega-blue-dark);
-        text-decoration:underline;
-      }
-
-      .sc-gdq-other-wrap{
-        margin-top:28px;
-        display:flex;
-        flex-direction:column;
-        gap:18px;
-      }
-
-
-        @media (max-width: 900px){
-  .sc-gdq-paired-row{
-    grid-template-columns:1fr;
-    gap:18px;
-  }
-
-  .sc-gdq-paired-header-row{
-    display:none;
-  }
-
-  .sc-gdq-table{
-    min-width:520px;
-  }
-}
-      }
-    `;
-
-    document.head.appendChild(style);
-  }
-
-  content.innerHTML = `<p class="sc-results-message">Loading GDQ data...</p>`;
+  showMessage("Loading GDQ data...");
 
   loadCsv(GDQ_CSV_URL)
     .then(rows => {
-      renderGdqTables(rows);
+      groups = buildGdqEventGroups(rows)
+        .reverse()
+        .map(group => ({ ...group, type: getGdqType(group.event) }));
+
+      if (!groups.length) {
+        trigger.textContent = "No GDQ events found";
+        showMessage("No GDQ events were found in the CSV.");
+        return;
+      }
+
+      trigger.disabled = false;
+      populateMenu();
+      setSelected(-1);
     })
     .catch(err => {
       console.error("GDQ CSV load error:", err);
-      content.innerHTML = `<p class="sc-results-message">Could not load GDQ data.</p>`;
+      trigger.textContent = "Failed to load events";
+      showMessage("Could not load GDQ data.");
     });
 });

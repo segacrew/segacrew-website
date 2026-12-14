@@ -1,0 +1,30 @@
+# Sega Crew
+
+> The Sega Crew is a speedrunning and gaming community dedicated to SEGA games. The site archives the crew's events, runs, races and members, and links to its Twitch, YouTube and Discord.
+
+The pages on this site build their tables with JavaScript from the spreadsheets listed under Data, so the spreadsheets are the most complete source of runs, races and events.
+
+## Pages
+
+- [Home](https://segacrew.com/): Upcoming event, links to the Discord and socials, and the live Twitch player
+- [Event Archive](https://segacrew.com/event-archive.html): Every Sega Crew event with its full schedule of runs and videos
+- [Members](https://segacrew.com/member-directory.html): Profiles, run history, commentary and stats for each runner
+- [Game Directory](https://segacrew.com/game-directory.html): Every game the crew has run, with runs across events, races and free-for-alls
+- [Races](https://segacrew.com/race-directory.html): Race results, goals, rules and resources
+- [Sega Crew Stats](https://segacrew.com/sega-crew-stats.html): Rankings for members, games, consoles and the Twitch channel
+- [Collaborations and Other Events](https://segacrew.com/other-events.html): Sega Sunday Countdowns, Sega Jeopardy! and the Sega Crew Podcast
+- [Sega Crew at GDQ](https://segacrew.com/sega-crew-gdq.html): Sega Crew runs at Games Done Quick events
+
+## Data
+
+- [Main runs database](https://segacrew.com/sega%20crew%20database%20-%20master%20sheet.csv): One row per run, with event, date, game, console, category, runners, commentary and video links
+- [Races](https://segacrew.com/SEGA%20CREW%20RACES%20-%20MASTER.csv): Race events, games, goals, runners and finishing times
+- [Free-for-alls](https://segacrew.com/SEGA%20CREW%20FREE%20FOR%20ALL%20-%20MASTER.csv): Games played in free-for-all events
+- [Games Done Quick runs](https://segacrew.com/GDQ%20-%20MASTER.csv): Sega Crew runs at GDQ events
+- [Sega Sunday Countdowns](https://segacrew.com/RGL%20TOP%2010%20-%20RGL.csv): Yearly top 10 Sega Genesis game countdowns
+
+## Optional
+
+- [Twitch](https://twitch.tv/segacrew): Live streams
+- [YouTube](https://youtube.com/@segacrew): Event videos
+- [Discord](https://discord.gg/QN6HvDZ): Join the community

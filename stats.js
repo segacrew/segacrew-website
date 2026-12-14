@@ -13,6 +13,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let activeConsoleStatsType = "Master System";
   let gameLibraryRows = [];
   let twitchChannelStats = null;
+  let playtimeStatsReady = false;
+  let twitchStatsReady = false;
   
   let statsCache = {
   uniqueGamesRanking: [],
@@ -47,6 +49,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
   controls.appendChild(wrapper);
   controls.appendChild(resultsWrap);
+
+  document.addEventListener("click", (e) => {
+    resultsWrap.querySelectorAll(".sc-console-dropdown.open").forEach(openDropdown => {
+      if (openDropdown.contains(e.target)) return;
+
+      openDropdown.classList.remove("open");
+
+      const openTrigger = openDropdown.querySelector(".sc-dropdown-trigger");
+      if (openTrigger) openTrigger.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+
+    resultsWrap.querySelectorAll(".sc-console-dropdown.open").forEach(openDropdown => {
+      openDropdown.classList.remove("open");
+
+      const openTrigger = openDropdown.querySelector(".sc-dropdown-trigger");
+      if (openTrigger) openTrigger.setAttribute("aria-expanded", "false");
+    });
+  });
   
   const IS_LOCAL =
   window.location.hostname === "127.0.0.1" ||
@@ -147,9 +171,14 @@ const TRILOGY_CONSOLE_MAP = {
   "Valis Trilogy": "Genesis"
 };
 
+function withFreshParam(url) {
+  const separator = url.includes("?") ? "&" : "?";
+  return `${url}${separator}v=${Date.now()}`;
+}
+
 function loadCsv(url) {
   return new Promise((resolve, reject) => {
-    Papa.parse(url, {
+    Papa.parse(withFreshParam(url), {
       download: true,
       header: true,
       skipEmptyLines: true,
@@ -414,7 +443,90 @@ function chunkArray(items, size) {
   return chunks;
 }
 
+const DURATION_CACHE_KEY = "scYoutubeDurations";
+const DURATION_CACHE_VERSION = 1;
+const DURATION_CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+const DURATION_CHUNK_SIZE = 50;
+const DURATION_PARALLEL_REQUESTS = 4;
+const videosWithoutDuration = new Set();
+
+function loadCachedDurations() {
+  try {
+    const raw = window.localStorage.getItem(DURATION_CACHE_KEY);
+    if (!raw) return;
+
+    const data = JSON.parse(raw);
+
+    if (
+      !data ||
+      data.version !== DURATION_CACHE_VERSION ||
+      typeof data.savedAt !== "number" ||
+      Date.now() - data.savedAt > DURATION_CACHE_MAX_AGE_MS
+    ) {
+      window.localStorage.removeItem(DURATION_CACHE_KEY);
+      return;
+    }
+
+    Object.entries(data.durations || {}).forEach(([id, seconds]) => {
+      if (typeof seconds === "number") {
+        videoDurationMap.set(id, seconds);
+      }
+    });
+
+    (data.unavailable || []).forEach(id => {
+      if (typeof id === "string") videosWithoutDuration.add(id);
+    });
+  } catch {
+    return;
+  }
+}
+
+function saveCachedDurations() {
+  try {
+    window.localStorage.setItem(DURATION_CACHE_KEY, JSON.stringify({
+      version: DURATION_CACHE_VERSION,
+      savedAt: Date.now(),
+      durations: Object.fromEntries(videoDurationMap),
+      unavailable: [...videosWithoutDuration]
+    }));
+  } catch {
+    return;
+  }
+}
+
+async function fetchDurationChunk(chunk) {
+  try {
+    const response = await fetch(
+      `/api/youtube-durations?ids=${encodeURIComponent(chunk.join(","))}`
+    );
+
+    if (!response.ok) return 0;
+
+    const data = await response.json();
+    const videos = data.videos || {};
+
+    Object.entries(videos).forEach(([id, info]) => {
+      if (info && typeof info.duration_seconds === "number") {
+        videoDurationMap.set(id, info.duration_seconds);
+      }
+    });
+
+    chunk.forEach(id => {
+      if (!videoDurationMap.has(id)) {
+        videosWithoutDuration.add(id);
+      }
+    });
+
+    return chunk.length;
+  } catch (err) {
+    console.error("youtube-durations error:", err);
+    return 0;
+  }
+}
+
 async function preloadAllVideoDurations() {
+  loadCachedDurations();
+
   const ids = new Set();
 
   databaseRows.forEach(row => {
@@ -430,29 +542,29 @@ async function preloadAllVideoDurations() {
     if (raceId) ids.add(raceId);
   });
 
-  const chunks = chunkArray([...ids], 50);
+  const missingIds = [...ids].filter(id =>
+    !videoDurationMap.has(id) && !videosWithoutDuration.has(id)
+  );
 
-  videoDurationMap = new Map();
+  if (!missingIds.length) return;
 
-  for (const chunk of chunks) {
-    try {
-      const response = await fetch(
-        `/api/youtube-durations?ids=${encodeURIComponent(chunk.join(","))}`
-      );
+  const chunks = chunkArray(missingIds, DURATION_CHUNK_SIZE);
+  let nextChunk = 0;
+  let checkedTotal = 0;
 
-      if (!response.ok) continue;
-
-      const data = await response.json();
-      const videos = data.videos || {};
-
-      Object.entries(videos).forEach(([id, info]) => {
-        if (info && typeof info.duration_seconds === "number") {
-          videoDurationMap.set(id, info.duration_seconds);
-        }
-      });
-    } catch (err) {
-      console.error("youtube-durations error:", err);
+  async function worker() {
+    while (nextChunk < chunks.length) {
+      const chunk = chunks[nextChunk];
+      nextChunk++;
+      checkedTotal += await fetchDurationChunk(chunk);
     }
+  }
+
+  const workerCount = Math.min(DURATION_PARALLEL_REQUESTS, chunks.length);
+  await Promise.all(Array.from({ length: workerCount }, worker));
+
+  if (checkedTotal > 0) {
+    saveCachedDurations();
   }
 }
 
@@ -486,7 +598,6 @@ function calculateCurrentActiveMembers() {
     });
   }
 
-  // Main database
   databaseRows.forEach(row => {
     addRunnersIfRecent(
       row.DATE,
@@ -494,7 +605,6 @@ function calculateCurrentActiveMembers() {
     );
   });
 
-  // Free For All database
   freeForAllRows.forEach(row => {
     addRunnersIfRecent(
       row.DATE,
@@ -502,7 +612,6 @@ function calculateCurrentActiveMembers() {
     );
   });
 
-  // Races database
   raceData.forEach(race => {
     addRunnersIfRecent(
       race.date,
@@ -513,34 +622,37 @@ function calculateCurrentActiveMembers() {
   return activeMembers.size;
 }
 
+function getKnownDuration(videoId) {
+  if (!videoId) return 0;
+  const seconds = videoDurationMap.get(videoId);
+  return typeof seconds === "number" ? seconds : 0;
+}
+
 function buildPlaytimeRankingData() {
-  const members = getUniqueMemberNames();
+  const totals = new Map();
 
-  return members.map(name => {
-    let totalSeconds = 0;
+  function addSeconds(handles, seconds) {
+    if (!seconds) return;
 
-    databaseRows.forEach(row => {
-      if (!rowIncludesRunner(row, name, 25)) return;
-
-      const id1 = extractYouTubeId(row.VIDEOURL);
-      const id2 = extractYouTubeId(row.VIDEOURL2);
-
-      if (id1 && typeof videoDurationMap.get(id1) === "number") {
-        totalSeconds += videoDurationMap.get(id1);
-      }
-
-      if (id2 && typeof videoDurationMap.get(id2) === "number") {
-        totalSeconds += videoDurationMap.get(id2);
-      }
+    handles.forEach(handle => {
+      totals.set(handle, (totals.get(handle) || 0) + seconds);
     });
+  }
 
-    getRacesForRunner(name).forEach(race => {
-      const raceId = extractYouTubeId(race.videoUrl);
+  databaseRows.forEach(row => {
+    const seconds =
+      getKnownDuration(extractYouTubeId(row.VIDEOURL)) +
+      getKnownDuration(extractYouTubeId(row.VIDEOURL2));
 
-      if (raceId && typeof videoDurationMap.get(raceId) === "number") {
-        totalSeconds += videoDurationMap.get(raceId);
-      }
-    });
+    addSeconds(getRowRunnerHandles(row), seconds);
+  });
+
+  raceData.forEach(race => {
+    addSeconds(getRaceRunnerHandles(race), getKnownDuration(extractYouTubeId(race.videoUrl)));
+  });
+
+  return getUniqueMemberNames().map(name => {
+    const totalSeconds = totals.get(normalizeHandle(name)) || 0;
 
     return {
       name,
@@ -673,7 +785,21 @@ function runnerIsInRace(race, memberName) {
 }
 
 function getRacesForRunner(memberName) {
-  return raceData.filter(race => runnerIsInRace(race, memberName));
+  if (!racesByRunnerIndex) {
+    racesByRunnerIndex = new Map();
+
+    raceData.forEach(race => {
+      getRaceRunnerHandles(race).forEach(handle => {
+        if (!racesByRunnerIndex.has(handle)) {
+          racesByRunnerIndex.set(handle, []);
+        }
+
+        racesByRunnerIndex.get(handle).push(race);
+      });
+    });
+  }
+
+  return racesByRunnerIndex.get(normalizeHandle(memberName)) || [];
 }
 
 function getConsoleForRace(race) {
@@ -696,23 +822,12 @@ function destroyStatsChart() {
 }
 
 function buildTotalRunsRankingData() {
-  const members = getUniqueMemberNames();
-
-  return members.map(name => {
-    const normalRunCount = databaseRows.filter(row =>
-      rowIncludesRunner(row, name, 25)
-    ).length;
-
-    const freeForAllRunCount = freeForAllRows.filter(row =>
-      rowIncludesRunner(row, name, 25)
-    ).length;
-
-    const raceRunCount = getRacesForRunner(name)
-      .reduce((sum, race) => sum + race.games.length, 0);
+  return getUniqueMemberNames().map(name => {
+    const entry = getMemberEntry(name);
 
     return {
       name,
-      value: normalRunCount + freeForAllRunCount + raceRunCount
+      value: entry ? entry.mainRuns + entry.freeForAllRuns + entry.raceGames : 0
     };
   })
   .filter(item => item.value > 0)
@@ -782,6 +897,10 @@ function renderTopRunsPieChart(canvas) {
 }
 
 function buildMostPlayedGamesRankingData() {
+  return getCached("buildMostPlayedGamesRankingData", computeMostPlayedGamesRankingData);
+}
+
+function computeMostPlayedGamesRankingData() {
   const gameCounts = new Map();
 
   function addGame(gameName, consoleName) {
@@ -806,17 +925,14 @@ function buildMostPlayedGamesRankingData() {
     });
   }
 
-  // Main database
   databaseRows.forEach(row => {
     addGame(row.GAME, getEffectiveConsoleForGameRow(row));
   });
 
-  // Free For All database
   freeForAllRows.forEach(row => {
     addGame(row.GAME, getEffectiveConsoleForGameRow(row));
   });
 
-  // Races database
   raceData.forEach(race => {
     const raceConsole = getConsoleForRace(race);
 
@@ -834,13 +950,16 @@ function buildMostPlayedGamesRankingData() {
 }
 
 function buildGamesByUniqueRunnersRankingData() {
+  return getCached("buildGamesByUniqueRunnersRankingData", computeGamesByUniqueRunnersRankingData);
+}
+
+function computeGamesByUniqueRunnersRankingData() {
   const gameRunnerMap = new Map();
 
   function addGameRunner(gameName, runnerName) {
   addExpandedGameRunner(gameRunnerMap, gameName, runnerName);
 }
 
-  // Main database
   databaseRows.forEach(row => {
     const game = normalizeName(row.GAME);
     if (!game) return;
@@ -850,7 +969,6 @@ function buildGamesByUniqueRunnersRankingData() {
     });
   });
 
-  // Free For All database
   freeForAllRows.forEach(row => {
     const game = normalizeName(row.GAME);
     if (!game) return;
@@ -860,7 +978,6 @@ function buildGamesByUniqueRunnersRankingData() {
     });
   });
 
-  // Races database
   raceData.forEach(race => {
     race.games.forEach(game => {
       race.runners.forEach(runner => {
@@ -880,7 +997,130 @@ function buildGamesByUniqueRunnersRankingData() {
     });
 }
 
+let memberNamesCache = null;
+let memberIndexCache = null;
+let racesByRunnerIndex = null;
+let eventStatsCache = null;
+const derivedCache = new Map();
+
+function resetDerivedCaches() {
+  memberNamesCache = null;
+  memberIndexCache = null;
+  racesByRunnerIndex = null;
+  eventStatsCache = null;
+  derivedCache.clear();
+}
+
+function getCached(key, builder) {
+  if (!derivedCache.has(key)) {
+    derivedCache.set(key, builder());
+  }
+
+  return derivedCache.get(key);
+}
+
+function getRowRunnerHandles(row) {
+  const handles = new Set();
+
+  for (let i = 1; i <= 25; i++) {
+    const handle = normalizeHandle(row[`RUNNER${i}`]);
+    if (handle) handles.add(handle);
+  }
+
+  return handles;
+}
+
+function getRaceRunnerHandles(race) {
+  const handles = new Set();
+
+  race.runners.forEach(runner => {
+    const handle = normalizeHandle(runner.name);
+    if (handle) handles.add(handle);
+  });
+
+  return handles;
+}
+
+function getMemberIndex() {
+  if (memberIndexCache) return memberIndexCache;
+
+  const index = new Map();
+
+  function entryFor(handle) {
+    if (!index.has(handle)) {
+      index.set(handle, {
+        mainRuns: 0,
+        freeForAllRuns: 0,
+        raceGames: 0,
+        games: new Set(),
+        events: new Set(),
+        firstDate: null,
+        lastDate: null
+      });
+    }
+
+    return index.get(handle);
+  }
+
+  function addDate(entry, dateValue) {
+    const date = parseEventDate(dateValue);
+    if (!(date instanceof Date) || Number.isNaN(date.getTime())) return;
+
+    if (!entry.firstDate || date < entry.firstDate) entry.firstDate = date;
+    if (!entry.lastDate || date > entry.lastDate) entry.lastDate = date;
+  }
+
+  databaseRows.forEach(row => {
+    const eventId = normalizeName(row.EVENTID);
+    const eventName = normalizeName(row.EVENT);
+    const eventKey = eventId
+      ? `eventid-${eventId}`
+      : (eventName ? `event-${normalizeKey(eventName)}` : "");
+
+    getRowRunnerHandles(row).forEach(handle => {
+      const entry = entryFor(handle);
+      entry.mainRuns++;
+      addExpandedGamesToSet(entry.games, row.GAME);
+      if (eventKey) entry.events.add(eventKey);
+      addDate(entry, row.DATE);
+    });
+  });
+
+  freeForAllRows.forEach(row => {
+    getRowRunnerHandles(row).forEach(handle => {
+      const entry = entryFor(handle);
+      entry.freeForAllRuns++;
+      addExpandedGamesToSet(entry.games, row.GAME);
+    });
+  });
+
+  raceData.forEach(race => {
+    const raceEventKey = race.eventId
+      ? `race-eventid-${race.eventId}`
+      : (race.eventName ? `race-event-${normalizeKey(race.eventName)}` : "");
+
+    getRaceRunnerHandles(race).forEach(handle => {
+      const entry = entryFor(handle);
+      entry.raceGames += race.games.length;
+      race.games.forEach(game => {
+        addExpandedGamesToSet(entry.games, game);
+      });
+      if (raceEventKey) entry.events.add(raceEventKey);
+      addDate(entry, race.date);
+    });
+  });
+
+  memberIndexCache = index;
+  return index;
+}
+
+function getMemberEntry(name) {
+  return getMemberIndex().get(normalizeHandle(name)) || null;
+}
+
 function getUniqueMemberNames() {
+  if (memberNamesCache) return memberNamesCache;
+
   const nameMap = new Map();
 
   function addName(name) {
@@ -908,41 +1148,20 @@ function getUniqueMemberNames() {
     });
   });
 
-  return [...nameMap.values()].sort((a, b) =>
+  memberNamesCache = [...nameMap.values()].sort((a, b) =>
     a.localeCompare(b, undefined, { sensitivity: "base" })
   );
+
+  return memberNamesCache;
 }
 
 function buildUniqueGamesRankingData() {
-  const members = getUniqueMemberNames();
-
-  return members.map(name => {
-    const games = new Set();
-
-    // Main database
-    databaseRows.forEach(row => {
-      if (!rowIncludesRunner(row, name, 25)) return;
-
-      addExpandedGamesToSet(games, row.GAME);
-    });
-
-    // Free For All database
-    freeForAllRows.forEach(row => {
-      if (!rowIncludesRunner(row, name, 25)) return;
-
-     addExpandedGamesToSet(games, row.GAME);
-    });
-
-    // Races database
-    getRacesForRunner(name).forEach(race => {
-      race.games.forEach(game => {
-        addExpandedGamesToSet(games, game);
-      });
-    });
+  return getUniqueMemberNames().map(name => {
+    const entry = getMemberEntry(name);
 
     return {
       name,
-      value: games.size
+      value: entry ? entry.games.size : 0
     };
   }).sort((a, b) => {
     if (b.value !== a.value) return b.value - a.value;
@@ -951,37 +1170,12 @@ function buildUniqueGamesRankingData() {
 }
 
 function buildEventsRankingData() {
-  const members = getUniqueMemberNames();
-
-  return members.map(name => {
-    const events = new Set();
-
-    // Main database only.
-    databaseRows.forEach(row => {
-      if (!rowIncludesRunner(row, name, 25)) return;
-
-      const eventId = normalizeName(row.EVENTID);
-      const eventName = normalizeName(row.EVENT);
-
-      if (eventId) {
-        events.add(`eventid-${eventId}`);
-      } else if (eventName) {
-        events.add(`event-${normalizeKey(eventName)}`);
-      }
-    });
-
-    // Races database
-    getRacesForRunner(name).forEach(race => {
-      if (race.eventId) {
-        events.add(`race-eventid-${race.eventId}`);
-      } else if (race.eventName) {
-        events.add(`race-event-${normalizeKey(race.eventName)}`);
-      }
-    });
+  return getUniqueMemberNames().map(name => {
+    const entry = getMemberEntry(name);
 
     return {
       name,
-      value: events.size
+      value: entry ? entry.events.size : 0
     };
   }).sort((a, b) => {
     if (b.value !== a.value) return b.value - a.value;
@@ -1008,21 +1202,18 @@ function buildActiveMembersByYearData() {
     yearMembers.get(year).add(runnerKey);
   }
 
-  // Main database
   databaseRows.forEach(row => {
     getNamesFromColumns(row, "RUNNER", 25).forEach(runner => {
       addMemberForYear(row.DATE, runner);
     });
   });
 
-  // Free For All database
   freeForAllRows.forEach(row => {
     getNamesFromColumns(row, "RUNNER", 25).forEach(runner => {
       addMemberForYear(row.DATE, runner);
     });
   });
 
-  // Races database
   raceData.forEach(race => {
     race.runners.forEach(runner => {
       addMemberForYear(race.date, runner.name);
@@ -1038,6 +1229,10 @@ function buildActiveMembersByYearData() {
 }
 
 function buildMostPlayedConsolesRankingData() {
+  return getCached("buildMostPlayedConsolesRankingData", computeMostPlayedConsolesRankingData);
+}
+
+function computeMostPlayedConsolesRankingData() {
   const consoleCounts = new Map();
 
   function addConsole(consoleName, count = 1) {
@@ -1056,17 +1251,14 @@ function buildMostPlayedConsolesRankingData() {
     consoleCounts.get(consoleKey).value += count;
   }
 
-  // Main database
   databaseRows.forEach(row => {
     addConsole(row.CONSOLE);
   });
 
-  // Free For All database
   freeForAllRows.forEach(row => {
     addConsole(row.CONSOLE);
   });
 
-  // Races database
   raceData.forEach(race => {
     const raceConsole = getConsoleForRace(race);
     if (!raceConsole) return;
@@ -1153,38 +1345,18 @@ function formatActiveDuration(firstDate, lastDate) {
 }
 
 function getActiveDateRangeForRunner(memberName) {
-  const dates = [];
+  const entry = getMemberEntry(memberName);
 
-  // Main database only
-  databaseRows.forEach(row => {
-    if (!rowIncludesRunner(row, memberName, 25)) return;
-
-    const date = parseEventDate(row.DATE);
-    if (date instanceof Date && !Number.isNaN(date.getTime())) {
-      dates.push(date);
-    }
-  });
-
-  // Races database
-  getRacesForRunner(memberName).forEach(race => {
-    const date = parseEventDate(race.date);
-    if (date instanceof Date && !Number.isNaN(date.getTime())) {
-      dates.push(date);
-    }
-  });
-
-  if (!dates.length) {
+  if (!entry || !entry.firstDate || !entry.lastDate) {
     return null;
   }
 
-  dates.sort((a, b) => a - b);
-
   return {
-    firstDate: dates[0],
-    lastDate: dates[dates.length - 1],
+    firstDate: entry.firstDate,
+    lastDate: entry.lastDate,
     daysActive: Math.max(
       1,
-      Math.floor((dates[dates.length - 1] - dates[0]) / 86400000)
+      Math.floor((entry.lastDate - entry.firstDate) / 86400000)
     )
   };
 }
@@ -1192,7 +1364,6 @@ function getActiveDateRangeForRunner(memberName) {
 function calculateTotalBroadcastSeconds() {
   const videoIds = new Set();
 
-  // Main database only
   databaseRows.forEach(row => {
     const id1 = extractYouTubeId(row.VIDEOURL);
     const id2 = extractYouTubeId(row.VIDEOURL2);
@@ -1201,7 +1372,6 @@ function calculateTotalBroadcastSeconds() {
     if (id2) videoIds.add(id2);
   });
 
-  // Races database only
   raceData.forEach(race => {
     const raceId = extractYouTubeId(race.videoUrl);
     if (raceId) videoIds.add(raceId);
@@ -1233,6 +1403,10 @@ function formatBroadcastTime(totalSeconds) {
 }
 
 function buildMostPlayedGamesForConsoleRankingData(consoleName) {
+  return getCached(`consoleGames|${consoleName}`, () => computeMostPlayedGamesForConsoleRankingData(consoleName));
+}
+
+function computeMostPlayedGamesForConsoleRankingData(consoleName) {
   const selectedConsole = normalizeConsoleForMatch(consoleName);
   const gameCounts = new Map();
 
@@ -1240,19 +1414,16 @@ function buildMostPlayedGamesForConsoleRankingData(consoleName) {
   addExpandedGamesToCountMap(gameCounts, gameName);
 }
 
-  // Main database
 databaseRows.forEach(row => {
   if (normalizeConsoleForMatch(getEffectiveConsoleForGameRow(row)) !== selectedConsole) return;
   addGame(row.GAME);
 });
 
-// Free For All database
 freeForAllRows.forEach(row => {
   if (normalizeConsoleForMatch(getEffectiveConsoleForGameRow(row)) !== selectedConsole) return;
   addGame(row.GAME);
 });
 
-  // Races database
   raceData.forEach(race => {
     if (normalizeConsoleForMatch(getConsoleForRace(race)) !== selectedConsole) return;
 
@@ -1307,6 +1478,10 @@ function getLibraryGamesForConsole(consoleName) {
 }
 
 function buildConsoleLibraryCoverageData(consoleName) {
+  return getCached(`consoleCoverage|${consoleName}`, () => computeConsoleLibraryCoverageData(consoleName));
+}
+
+function computeConsoleLibraryCoverageData(consoleName) {
   const selectedConsole = normalizeConsoleForMatch(consoleName);
 
   const libraryGames = getLibraryGamesForConsole(consoleName);
@@ -1325,7 +1500,6 @@ function buildConsoleLibraryCoverageData(consoleName) {
   const mainShowcased = new Set();
   const otherShowcased = new Set();
 
-  // Main database 
   databaseRows.forEach(row => {
     if (normalizeConsoleForMatch(row.CONSOLE) !== selectedConsole) return;
 
@@ -1337,7 +1511,6 @@ function buildConsoleLibraryCoverageData(consoleName) {
 });
   });
 
-  // Free For All 
   freeForAllRows.forEach(row => {
     if (normalizeConsoleForMatch(row.CONSOLE) !== selectedConsole) return;
 
@@ -1349,7 +1522,6 @@ function buildConsoleLibraryCoverageData(consoleName) {
 });
   });
 
-  // Races
   raceData.forEach(race => {
     if (normalizeConsoleForMatch(getConsoleForRace(race)) !== selectedConsole) return;
 
@@ -1417,7 +1589,7 @@ function formatDateText(dateStr) {
 function formatChannelAge(createdAt) {
   const startDate = createdAt
     ? new Date(createdAt)
-    : new Date(2019, 3, 30); // April 30, 2019
+    : new Date(2019, 3, 30);
 
   const today = new Date();
 
@@ -1480,13 +1652,21 @@ function buildSegaCrewTwitchStatsPanel() {
   const wrap = document.createElement("div");
   wrap.className = "sc-twitch-stats-wrap";
 
-  if (!twitchChannelStats || twitchChannelStats.error) {
-    const msg = document.createElement("p");
-    msg.className = "sc-results-message";
-    msg.textContent = "Could not load Twitch channel stats.";
-    wrap.appendChild(msg);
-    return wrap;
-  }
+  if (!twitchStatsReady) {
+  const msg = document.createElement("p");
+  msg.className = "sc-results-message";
+  msg.textContent = "Loading Twitch channel stats...";
+  wrap.appendChild(msg);
+  return wrap;
+}
+
+if (!twitchChannelStats || twitchChannelStats.error) {
+  const msg = document.createElement("p");
+  msg.className = "sc-results-message";
+  msg.textContent = "Could not load Twitch channel stats.";
+  wrap.appendChild(msg);
+  return wrap;
+}
 
   const channel = twitchChannelStats.channel || {};
   const live = twitchChannelStats.live || {};
@@ -1619,6 +1799,14 @@ function buildRecentTwitchClipsTable(clips) {
 }
 
 function buildSegaCrewEventStatsData() {
+  if (!eventStatsCache) {
+    eventStatsCache = computeSegaCrewEventStatsData();
+  }
+
+  return eventStatsCache;
+}
+
+function computeSegaCrewEventStatsData() {
   const eventStats = new Map();
 
   function getOrCreateEvent(source, eventId, eventName) {
@@ -1644,7 +1832,6 @@ function buildSegaCrewEventStatsData() {
     return eventStats.get(key);
   }
 
-  // Main database
   databaseRows.forEach(row => {
     const event = getOrCreateEvent("main", row.EVENTID, row.EVENT);
     if (!event) return;
@@ -1663,7 +1850,6 @@ function buildSegaCrewEventStatsData() {
     if (id2) event.videoIds.add(id2);
   });
 
-  // Races database
   raceData.forEach(race => {
     const event = getOrCreateEvent("race", race.eventId, race.eventName);
     if (!event) return;
@@ -1767,28 +1953,29 @@ function buildMostRacesRankingData() {
 }
 
 function buildMostRaceWinsRankingData() {
+  const winsByHandle = new Map();
+
+  raceData.forEach(race => {
+    if (isShinobiMonthlyRace(race)) return;
+
+    const placements = getRacePlacements(race);
+
+    getRaceRunnerHandles(race).forEach(handle => {
+      const runnerResult = placements.find(
+        item => normalizeHandle(item.name) === handle
+      );
+
+      if (runnerResult && runnerResult.place === 1 && !runnerResult.isDNF) {
+        winsByHandle.set(handle, (winsByHandle.get(handle) || 0) + 1);
+      }
+    });
+  });
+
   return getUniqueMemberNames()
-    .map(name => {
-      let wins = 0;
-
-      getRacesForRunner(name)
-        .filter(race => !isShinobiMonthlyRace(race))
-        .forEach(race => {
-          const placements = getRacePlacements(race);
-          const runnerResult = placements.find(
-            item => normalizeHandle(item.name) === normalizeHandle(name)
-          );
-
-          if (runnerResult && runnerResult.place === 1 && !runnerResult.isDNF) {
-            wins++;
-          }
-        });
-
-      return {
-        name,
-        value: wins
-      };
-    })
+    .map(name => ({
+      name,
+      value: winsByHandle.get(normalizeHandle(name)) || 0
+    }))
     .filter(item => item.value > 0)
     .sort((a, b) => {
       if (b.value !== a.value) return b.value - a.value;
@@ -2187,14 +2374,25 @@ function buildActiveMembersByYearChartCard() {
 }
 
 function buildTotalPlaytimeTable() {
-  const data = statsCache.playtimeRanking.slice(0, 5);
+  const data = playtimeStatsReady
+  ? statsCache.playtimeRanking.slice(0, 5)
+  : [];
 
   const tableBox = document.createElement("div");
-  tableBox.className = "sc-stats-table-box";
+  tableBox.className = "sc-stats-table-box sc-stats-playtime-box";
 
   const title = document.createElement("div");
   title.className = "sc-stats-table-title";
   title.textContent = "TOTAL PLAYTIME";
+  
+  if (!playtimeStatsReady) {
+  const msg = document.createElement("p");
+  msg.className = "sc-results-message";
+  msg.textContent = "Loading playtime...";
+  tableBox.appendChild(title);
+  tableBox.appendChild(msg);
+  return tableBox;
+}
 
   const table = document.createElement("table");
   table.className = "sc-stats-table";
@@ -2426,12 +2624,6 @@ function buildConsoleStatsCard() {
       closeConsoleStatsMenu(dropdown, trigger);
     } else {
       openConsoleStatsMenu(dropdown, trigger, menu);
-    }
-  });
-
-  document.addEventListener("click", (e) => {
-    if (!dropdown.contains(e.target)) {
-      closeConsoleStatsMenu(dropdown, trigger);
     }
   });
 
@@ -2811,15 +3003,34 @@ function buildSegaCrewEventStatsTables() {
   return grid;
 }
 
-function buildStatsCache() {
+function buildInitialStatsCache() {
   statsCache.uniqueGamesRanking = buildUniqueGamesRankingData();
   statsCache.eventsRanking = buildEventsRankingData();
   statsCache.timeActiveRanking = buildTimeActiveRankingData();
   statsCache.totalRunsRanking = buildTotalRunsRankingData();
   statsCache.mostRacesRanking = buildMostRacesRankingData();
   statsCache.raceWinsRanking = buildMostRaceWinsRankingData();
-  statsCache.playtimeRanking = buildPlaytimeRankingData();
   statsCache.activeMembersByYear = buildActiveMembersByYearData();
+}
+
+function buildPlaytimeStatsCache() {
+  statsCache.playtimeRanking = buildPlaytimeRankingData();
+  eventStatsCache = null;
+  playtimeStatsReady = true;
+}
+
+function refreshAfterPlaytimeLoaded() {
+  if (activeStatsType === "crew") {
+    renderStatsPanel();
+    return;
+  }
+
+  if (activeStatsType === "member") {
+    const existing = resultsWrap.querySelector(".sc-stats-playtime-box");
+    if (existing) {
+      existing.replaceWith(buildTotalPlaytimeTable());
+    }
+  }
 }
 
 function loadAllStatsCsvs() {
@@ -2830,24 +3041,53 @@ function loadAllStatsCsvs() {
   loading.textContent = "Loading stats...";
   resultsWrap.appendChild(loading);
 
+  const twitchStatsPromise = loadTwitchChannelStats();
+
 Promise.all([
   loadCsv(CSV_URLS.races),
   loadCsv(CSV_URLS.freeForAll),
   loadCsv(CSV_URLS.database),
   loadCsv(CSV_URLS.gameLibrary)
-]).then(async ([racesData, freeForAllData, databaseData, gameLibraryData]) => {
+]).then(([racesData, freeForAllData, databaseData, gameLibraryData]) => {
   racesRows = racesData;
   freeForAllRows = buildExpandedFreeForAllRows(freeForAllData);
   databaseRows = databaseData;
   gameLibraryRows = gameLibraryData;
   raceData = buildRaceDatabase(racesRows);
+  resetDerivedCaches();
 
-  await preloadAllVideoDurations();
-  await loadTwitchChannelStats();
-  
-  buildStatsCache();
+  buildInitialStatsCache();
 
   renderStatsPanel();
+
+  preloadAllVideoDurations()
+    .then(() => {
+      buildPlaytimeStatsCache();
+      refreshAfterPlaytimeLoaded();
+    })
+    .catch(err => {
+      console.error("youtube duration preload failed:", err);
+      playtimeStatsReady = true;
+      refreshAfterPlaytimeLoaded();
+    });
+
+  twitchStatsPromise
+    .then(() => {
+      twitchStatsReady = true;
+
+      if (activeStatsType === "crew") {
+        renderStatsPanel();
+      }
+    })
+    .catch(err => {
+      console.error("Twitch stats load failed:", err);
+      twitchStatsReady = true;
+
+      if (activeStatsType === "crew") {
+        renderStatsPanel();
+      }
+    });
+
 }).catch(err => {
   console.error("Stats CSV load error:", err);
 
